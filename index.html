@@ -87,6 +87,44 @@ input,select,textarea{font-size:16px!important}
   animation: stroke .3s cubic-bezier(.65,0,.45,1) .55s forwards;
 }
 
+/* Toast Warning Exclamation (!) Animation */
+.toast-warn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: block;
+  stroke-width: 3.5;
+  stroke: #f59e0b;
+  stroke-miterlimit: 10;
+  animation: scale .3s ease-in-out .7s both;
+  flex-shrink: 0;
+}
+.toast-warn-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke-width: 3.5;
+  stroke-miterlimit: 10;
+  stroke: #f59e0b;
+  fill: none;
+  animation: stroke .5s cubic-bezier(.65,0,.45,1) forwards;
+}
+.toast-warn-bar {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke: #f59e0b;
+  animation: stroke .25s cubic-bezier(.65,0,.45,1) .48s forwards;
+}
+.toast-warn-dot {
+  stroke-dasharray: 4;
+  stroke-dashoffset: 4;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke: #f59e0b;
+  animation: stroke .15s cubic-bezier(.65,0,.45,1) .68s forwards;
+}
+
 /* Chrome-Style Black & Green Neon Loading Line */
 #neon-loader {
   transition: opacity 0.22s ease-out, visibility 0.22s ease-out;
