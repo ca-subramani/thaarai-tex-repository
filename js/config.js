@@ -88,13 +88,23 @@ function toast(m, isError=false){
   if(!el || !msgEl) return;
 
   const cleanMsg = String(m||'').replace(/[\u2705\u2713\u2714\uFE0F]/g, '').trim();
-  const isErr = isError || /error|failed|cannot|failed|invalid/i.test(cleanMsg);
+  const isErr = isError || /error|failed|cannot|could not|not found/i.test(cleanMsg);
+  const isWarn = !isErr && /minimum|available in stock|max stock|not valid|please |enter |valid |required|login to/i.test(cleanMsg);
   msgEl.textContent = cleanMsg;
 
   if(iconEl){
     if(isErr){
       iconEl.className = 'w-6 h-6 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100';
       iconEl.innerHTML = '<span class="text-xs font-black">✕</span>';
+    } else if(isWarn){
+      iconEl.className = '';
+      iconEl.innerHTML = `
+        <svg class="toast-warn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+          <circle class="toast-warn-circle" cx="26" cy="26" r="25" fill="none"/>
+          <path class="toast-warn-bar" fill="none" d="M26 14v15"/>
+          <path class="toast-warn-dot" fill="none" d="M26 36.5h.01"/>
+        </svg>
+      `;
     } else {
       iconEl.className = '';
       iconEl.innerHTML = `
