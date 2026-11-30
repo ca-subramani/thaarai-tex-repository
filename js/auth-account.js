@@ -515,21 +515,21 @@ function orderCard(o){
   const statusLabel = SLBL[o.order_status] || o.order_status || 'Pending';
 
   return `
-    <a href="#/account/order-detail?id=${encodeURIComponent(o.id)}" class="flex items-center gap-3.5 bg-white rounded-2xl p-3.5 shadow-soft border border-gray-100 hover:border-slate-300 hover:shadow-md transition active:scale-[0.99] group">
-      <img src="${esc(imgSrc)}" alt="${esc(prodName)}" class="w-14 h-16 object-cover rounded-xl bg-gray-50 border shrink-0">
+    <a href="#/account/order-detail?id=${encodeURIComponent(o.id)}" class="flex items-center gap-3.5 sm:gap-5 bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-soft border border-gray-100 hover:border-slate-300 hover:shadow-md transition active:scale-[0.99] group">
+      <img src="${esc(imgSrc)}" alt="${esc(prodName)}" class="w-14 h-16 sm:w-24 sm:h-28 object-cover rounded-xl sm:rounded-2xl bg-gray-50 border shrink-0">
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold text-gray-400 font-mono">#${esc(shortId)}</span>
-          <span class="text-[10px] text-gray-400 font-medium">${d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span>
+          <span class="text-[11px] sm:text-xs font-bold text-gray-400 font-mono">#${esc(shortId)}</span>
+          <span class="text-[10px] sm:text-xs text-gray-400 font-medium">${d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span>
         </div>
-        <h4 class="text-xs font-bold text-gray-900 truncate mt-0.5">${esc(prodName)}<span class="text-[11px] font-normal text-gray-500">${esc(countExtra)}</span></h4>
-        <div class="flex items-center justify-between gap-2 mt-1.5">
-          <span class="inline-block text-[10px] font-bold ${STL[o.order_status] || 'text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full'}">${esc(statusLabel)}</span>
-          <span class="text-xs font-black text-slate-900">${inr(o.total)}</span>
+        <h4 class="text-xs sm:text-base font-bold text-gray-900 truncate mt-0.5 sm:mt-1">${esc(prodName)}<span class="text-[11px] sm:text-sm font-normal text-gray-500">${esc(countExtra)}</span></h4>
+        <div class="flex items-center justify-between gap-2 mt-1.5 sm:mt-3">
+          <span class="inline-block text-[10px] sm:text-xs font-bold ${STL[o.order_status] || 'text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full'}">${esc(statusLabel)}</span>
+          <span class="text-xs sm:text-lg font-black text-slate-900">${inr(o.total)}</span>
         </div>
       </div>
-      <div class="text-gray-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition shrink-0 pl-1">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      <div class="text-gray-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition shrink-0 pl-1 sm:pl-2">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
       </div>
     </a>
   `;
@@ -542,8 +542,8 @@ async function ordersHtml(pf){
   const chips=[['all','All'],['pending','Pending'],['verified','Processing'],['dispatched','Shipped'],['delivered','Delivered'],['cancelled','Cancelled']];
   return `<div class="max-w-6xl mx-auto space-y-4 sm:space-y-5 my-2">
     ${topbar('My Orders','#/account/hub')}
-    <div class="flex gap-2 overflow-x-auto sm:flex-wrap no-scrollbar py-1">${chips.map(c=>`<button data-f="${c[0]}" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${ofilter===c[0]?'bg-slate-900 text-white shadow-soft':'bg-white text-gray-600 hover:bg-gray-100 border border-gray-100'}">${c[1]}${c[0]==='all'?'':' ('+list.filter(GRP[c[0]]).length+')'}</button>`).join('')}</div>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">${list.filter(GRP[ofilter]||GRP.all).map(orderCard).join('')||`<div class="md:col-span-2 lg:col-span-3 bg-white rounded-3xl p-10 text-center text-gray-400 text-xs border border-gray-100 shadow-soft">${esc(emptyMsg)}. <a href="#/shop" class="underline font-bold text-slate-900">Start shopping</a></div>`}</div></div>`;
+    <div class="flex gap-2 overflow-x-auto no-scrollbar py-1 sm:grid sm:grid-cols-6 sm:gap-3 sm:overflow-visible">${chips.map(c=>`<button data-f="${c[0]}" class="shrink-0 px-4 py-2 sm:w-full sm:py-2.5 sm:px-2 rounded-full text-xs sm:text-sm font-bold text-center transition ${ofilter===c[0]?'bg-slate-900 text-white shadow-soft':'bg-white text-gray-600 hover:bg-gray-100 border border-gray-100'}">${c[1]}${c[0]==='all'?'':' ('+list.filter(GRP[c[0]]).length+')'}</button>`).join('')}</div>
+    <div class="space-y-3.5 sm:space-y-4 pt-1">${list.filter(GRP[ofilter]||GRP.all).map(orderCard).join('')||`<div class="bg-white rounded-3xl p-10 text-center text-gray-400 text-xs sm:text-sm border border-gray-100 shadow-soft">${esc(emptyMsg)}. <a href="#/shop" class="underline font-bold text-slate-900">Start shopping</a></div>`}</div></div>`;
 }
 
 async function orderDetailView(orderId,pf){
