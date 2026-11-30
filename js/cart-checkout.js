@@ -1,24 +1,25 @@
 /* ===== CART PAGE ===== */
 async function cartView(){
   const L=await cartLines(); cart=L.map(l=>({id:l.id,qty:Math.min(l.qty,l.p.stock||1)}));saveCart();
-  if(!L.length){app.innerHTML='<div class="text-center py-20 bg-white rounded-3xl p-8 max-w-md mx-auto shadow-soft border"><p class="mb-4 text-xs text-gray-500">உங்கள் பை காலியாக உள்ளது.</p><a href="#/shop" class="'+btn+' inline-block">Continue Shopping</a></div>';return}
+  if(!L.length){app.innerHTML='<div class="text-center py-20 bg-white rounded-3xl p-8 max-w-lg mx-auto shadow-soft border"><p class="mb-4 text-xs sm:text-sm text-gray-500">உங்கள் பை காலியாக உள்ளது.</p><a href="#/shop" class="'+btn+' inline-block">Continue Shopping</a></div>';return}
   const sub=L.reduce((s,l)=>s+l.p.price*l.qty,0), d=await couponDiscount(sub);
   if(coupon&&!d)toast('Coupon not valid for this cart');
-  app.innerHTML=`<h1 class="text-xl font-extrabold mb-4 text-gray-900">Bag <span class="text-gray-400 text-sm font-semibold">(${L.reduce((n,l)=>n+l.qty,0)})</span></h1>
-  <div class="grid md:grid-cols-[1fr_340px] gap-6 items-start"><div class="space-y-3">${L.map(l=>`
-   <div class="flex gap-3 items-start bg-white p-4 rounded-3xl border border-gray-100 shadow-soft"><a href="#/p/${l.p.id}" class="shrink-0"><img src="${img(l.p)}" alt="" class="w-20 h-24 object-cover rounded-2xl bg-gray-50 border"></a>
-    <div class="flex-1 min-w-0"><a href="#/p/${l.p.id}" class="font-bold text-xs text-gray-900 line-clamp-2 block">${esc(l.p.name)}</a>
-     <p class="text-xs text-gray-500 mt-1">${inr(l.p.price)}</p>
-     <div class="flex items-center gap-3 mt-3"><button data-q="${l.id}" data-d="-1" aria-label="Less" class="w-7 h-7 rounded-full border grid place-items-center text-sm bg-gray-50">−</button><b class="w-5 text-center text-xs">${l.qty}</b><button data-q="${l.id}" data-d="1" aria-label="More" class="w-7 h-7 rounded-full border grid place-items-center text-sm bg-gray-50">+</button></div>
-     <button data-rm="${l.id}" class="text-[11px] text-rose-500 font-bold underline mt-3">Remove</button></div>
-    <b class="text-sm shrink-0 text-gray-900">${inr(l.p.price*l.qty)}</b></div>`).join('')}</div>
-   <aside class="bg-white rounded-3xl p-5 text-xs space-y-3 border border-gray-100 shadow-soft">
-    <div class="flex gap-2"><input id="cp" value="${esc(coupon)}" placeholder="Coupon code" class="border border-gray-200 bg-gray-50 rounded-2xl p-2.5 flex-1 uppercase text-xs"><button id="cpb" class="bg-gray-100 px-4 rounded-2xl font-bold">Apply</button></div>
+  app.innerHTML=`<div class="max-w-6xl mx-auto"><h1 class="text-xl sm:text-2xl font-extrabold mb-5 text-gray-900">Bag <span class="text-gray-400 text-sm sm:text-base font-semibold">(${L.reduce((n,l)=>n+l.qty,0)})</span></h1>
+  <div class="grid grid-cols-1 md:grid-cols-[1fr_360px] lg:grid-cols-[1fr_400px] gap-6 lg:gap-8 items-start"><div class="space-y-3.5">${L.map(l=>`
+   <div class="flex gap-3.5 sm:gap-5 items-start bg-white p-4 sm:p-5 rounded-3xl border border-gray-100 shadow-soft"><a href="#/p/${l.p.id}" class="shrink-0"><img src="${img(l.p)}" alt="" class="w-20 h-24 sm:w-24 sm:h-28 object-cover rounded-2xl bg-gray-50 border"></a>
+    <div class="flex-1 min-w-0"><a href="#/p/${l.p.id}" class="font-bold text-xs sm:text-sm text-gray-900 line-clamp-2 block hover:underline">${esc(l.p.name)}</a>
+     <p class="text-xs sm:text-sm text-gray-500 mt-1">${inr(l.p.price)}</p>
+     <div class="flex items-center gap-3 mt-3.5"><button data-q="${l.id}" data-d="-1" aria-label="Less" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 transition">−</button><b class="w-5 text-center text-xs sm:text-sm">${l.qty}</b><button data-q="${l.id}" data-d="1" aria-label="More" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 transition">+</button></div>
+     <button data-rm="${l.id}" class="text-[11px] sm:text-xs text-rose-500 font-bold underline mt-3 hover:text-rose-600">Remove</button></div>
+    <b class="text-sm sm:text-base shrink-0 text-gray-900">${inr(l.p.price*l.qty)}</b></div>`).join('')}</div>
+   <aside class="bg-white rounded-3xl p-5 sm:p-6 text-xs sm:text-sm space-y-3.5 border border-gray-100 shadow-soft md:sticky md:top-24">
+    <h2 class="hidden md:block font-extrabold text-sm text-gray-900 pb-1 border-b border-gray-100">Order Summary</h2>
+    <div class="flex gap-2"><input id="cp" value="${esc(coupon)}" placeholder="Coupon code" class="border border-gray-200 bg-gray-50 rounded-2xl p-2.5 flex-1 uppercase text-xs"><button id="cpb" class="bg-gray-100 hover:bg-gray-200 px-4 rounded-2xl font-bold text-xs transition">Apply</button></div>
     <div class="flex justify-between text-gray-500"><span>Subtotal</span><span>${inr(sub)}</span></div>
     <div class="flex justify-between text-emerald-700 font-bold"><span>Discount</span><span>−${inr(d)}</span></div>
     <div class="flex justify-between text-gray-500"><span>Delivery</span><span class="text-emerald-700 font-bold">FREE</span></div>
-    <div class="flex justify-between font-extrabold text-sm border-t pt-3 text-gray-900"><span>Total</span><span>${inr(sub-d)}</span></div>
-    <a href="#/checkout" class="${btn} block text-center !py-3">Checkout</a></aside></div>`;
+    <div class="flex justify-between font-extrabold text-sm sm:text-base border-t pt-3 text-gray-900"><span>Total</span><span>${inr(sub-d)}</span></div>
+    <a href="#/checkout" class="${btn} block text-center !py-3.5">Checkout</a></aside></div></div>`;
   app.onclick=e=>{const t=e.target;
     if(t.dataset.q){const i=cart.find(x=>x.id===t.dataset.q);i.qty+=+t.dataset.d;if(i.qty<1)cart=cart.filter(x=>x!==i);saveCart();cartView()}
     if(t.dataset.rm){cart=cart.filter(x=>x.id!==t.dataset.rm);saveCart();cartView()}};
