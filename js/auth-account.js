@@ -597,56 +597,50 @@ async function orderDetailView(orderId,pf){
   const supportMsg = SET.account_ui?.supportText || 'Contact support on WhatsApp';
   app.innerHTML=`<div class="max-w-6xl mx-auto space-y-4 sm:space-y-5 my-2">
     ${topbar('Order #'+esc(shortNo),'#/account/orders')}
-    <div class="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-start">
-      <div class="space-y-4">
-        <div class="bg-white rounded-3xl p-5 shadow-soft border border-gray-100 space-y-4">
-          <div class="flex justify-between items-start"><div><span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Current Status</span><h3 class="font-extrabold text-sm text-gray-900 mt-0.5">${esc(SLBL[status]||status)}</h3><p class="text-[11px] text-gray-500 mt-0.5">Placed ${createdAt.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p></div><span class="text-xs ${STL[status]||''}">${esc(SLBL[status]||status)}</span></div>
-          <div class="grid grid-cols-2 gap-3 border-t border-gray-100 pt-3 text-xs"><div><span class="block text-gray-500">${deliveryDateLabel}</span><b class="mt-1 block text-gray-900">${new Date(deliveryDate).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</b></div>${ord.tracking_id?`<div><span class="block text-gray-500">Tracking number</span><b class="mt-1 block text-gray-900">${esc(ord.tracking_id)}</b></div>`:''}</div>
-          ${status==='cancelled'?'':`<div class="grid grid-cols-4 gap-1.5 text-center">${['Placed','Confirmed','Shipped','Delivered'].map((st,i)=>`<div><div class="h-1.5 rounded-full mb-1.5 ${i<=cur?'bg-slate-900':'bg-gray-200'}"></div><span class="text-[10px] font-bold ${i<=cur?'text-slate-900':'text-gray-400'}">${st}</span></div>`).join('')}</div>`}
-        </div>
-        <div class="bg-white rounded-3xl p-5 shadow-soft border border-gray-100 space-y-3"><h3 class="font-extrabold text-xs text-gray-900 uppercase tracking-wider">Ordered products (${items.length})</h3>
-          <div class="divide-y divide-gray-100">${items.map(i=>{const productId=i.product_id??i.id, productHref=productId!==undefined&&productId!==null?'#/p/'+encodeURIComponent(productId):'';return `<div class="py-3 flex items-center gap-3.5"><a ${productHref?`href="${productHref}"`:''} class="shrink-0 ${productHref?'cursor-pointer':''}"><img src="${esc(i.image||'https://placehold.co/100x120?text=Saree')}" alt="${esc(i.name||'Ordered saree')}" class="w-16 h-20 object-cover rounded-2xl bg-gray-50 border"></a><div class="flex-1 min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><${productHref?'a href="'+productHref+'"':'span'} class="font-bold text-xs text-gray-900 truncate block">${esc(i.name||'Saree')}</${productHref?'a':'span'}></div><p class="text-[11px] text-gray-500 mt-1">Unit price: ${inr(i.price)} · Quantity: <b class="text-gray-900 font-bold">${i.quantity||1}</b></p><b class="text-xs text-slate-900 mt-1 block">${inr(Number(i.price||0)*Number(i.quantity||1))}</b></div></div>`}).join('')}</div></div>
-      </div>
+    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-gray-100 space-y-4">
+      <div class="flex justify-between items-start"><div><span class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">Current Status</span><h3 class="font-extrabold text-sm sm:text-base text-gray-900 mt-0.5">${esc(SLBL[status]||status)}</h3><p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">Placed ${createdAt.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p></div><span class="text-xs ${STL[status]||''}">${esc(SLBL[status]||status)}</span></div>
+      <div class="grid grid-cols-2 gap-3 border-t border-gray-100 pt-3 text-xs sm:text-sm"><div><span class="block text-gray-500">${deliveryDateLabel}</span><b class="mt-1 block text-gray-900">${new Date(deliveryDate).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</b></div>${ord.tracking_id?`<div><span class="block text-gray-500">Tracking number</span><b class="mt-1 block text-gray-900">${esc(ord.tracking_id)}</b></div>`:''}</div>
+      ${status==='cancelled'?'':`<div class="grid grid-cols-4 gap-1.5 text-center">${['Placed','Confirmed','Shipped','Delivered'].map((st,i)=>`<div><div class="h-1.5 rounded-full mb-1.5 ${i<=cur?'bg-slate-900':'bg-gray-200'}"></div><span class="text-[10px] sm:text-xs font-bold ${i<=cur?'text-slate-900':'text-gray-400'}">${st}</span></div>`).join('')}</div>`}
+    </div>
+    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-gray-100 space-y-3"><h3 class="font-extrabold text-xs sm:text-sm text-gray-900 uppercase tracking-wider">Ordered products (${items.length})</h3>
+      <div class="divide-y divide-gray-100">${items.map(i=>{const productId=i.product_id??i.id, productHref=productId!==undefined&&productId!==null?'#/p/'+encodeURIComponent(productId):'';return `<div class="py-3 sm:py-4 flex items-center gap-3.5 sm:gap-5"><a ${productHref?`href="${productHref}"`:''} class="shrink-0 ${productHref?'cursor-pointer':''}"><img src="${esc(i.image||'https://placehold.co/100x120?text=Saree')}" alt="${esc(i.name||'Ordered saree')}" class="w-16 h-20 sm:w-20 sm:h-24 object-cover rounded-2xl bg-gray-50 border"></a><div class="flex-1 min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><${productHref?'a href="'+productHref+'"':'span'} class="font-bold text-xs sm:text-sm text-gray-900 truncate block">${esc(i.name||'Saree')}</${productHref?'a':'span'}></div><p class="text-[11px] sm:text-xs text-gray-500 mt-1">Unit price: ${inr(i.price)} · Quantity: <b class="text-gray-900 font-bold">${i.quantity||1}</b></p><b class="text-xs sm:text-sm text-slate-900 mt-1 block">${inr(Number(i.price||0)*Number(i.quantity||1))}</b></div></div>`}).join('')}</div></div>
 
-      <div class="space-y-4 lg:sticky lg:top-24">
-        <!-- Complete Detailed Delivery Address -->
-        <div class="bg-white rounded-3xl p-5 shadow-soft border border-gray-100 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between border-b pb-2">
-            <h3 class="font-extrabold text-gray-900 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              Full Delivery Address
-            </h3>
-            <span class="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">Shipping Destination</span>
-          </div>
-          <div class="space-y-2 pt-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-900 text-sm">${esc(recipient || pf.name || 'Customer')}</span>
-              ${phone ? `<span class="text-[11px] font-bold text-slate-800 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full select-all">+91 ${esc(phone)}</span>` : ''}
-            </div>
-            ${formattedAddress ? `
-              <div class="text-slate-800 font-medium leading-relaxed bg-slate-50 p-3 rounded-2xl border border-gray-100 space-y-1">
-                <p class="whitespace-pre-line">${esc(formattedAddress)}</p>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-
-        <!-- Complete Payment & Order Attributes -->
-        <div class="bg-white rounded-3xl p-5 shadow-soft border border-gray-100 space-y-2 text-xs">
-          <div class="flex items-center justify-between border-b pb-2">
-            <h3 class="font-extrabold text-gray-900 uppercase tracking-wider text-[11px]">Payment Summary & Verification</h3>
-            <span class="font-mono text-[10px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">#TT-${esc(shortNo)}</span>
-          </div>
-          <div class="flex justify-between text-gray-600 pt-1"><span>Payment Method</span><b class="text-gray-900">${esc(PAYLBL[ord.payment_method]||ord.payment_method||'')}</b></div>
-          ${ord.tracking_id ? `<div class="flex justify-between text-gray-600"><span>Courier Tracking No</span><b class="text-slate-900 font-mono">${esc(ord.tracking_id)}</b></div>` : ''}
-          ${ord.coupon?`<div class="flex justify-between text-gray-600"><span>Coupon Applied</span><b class="text-slate-900">${esc(ord.coupon)}</b></div>`:''}
-          ${ord.discount?`<div class="flex justify-between text-gray-600"><span>Discount</span><b class="text-emerald-700 font-bold">−${inr(ord.discount)}</b></div>`:''}
-          <div class="flex justify-between text-gray-600"><span>Shipping / Delivery</span><b class="text-emerald-700 font-bold">FREE</b></div>
-          <div class="flex justify-between text-sm font-extrabold text-slate-900 border-t pt-2.5 mt-2"><span>Total Amount</span><span class="text-emerald-700 font-black text-base">${inr(ord.total)}</span></div>
-        </div>
-        <div class="text-center pt-1"><a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hi, I need help with my order #'+shortNo)}" target="_blank" rel="noopener" class="text-xs font-bold text-emerald-700 hover:underline inline-flex items-center gap-1">${ICONS.whatsapp}<span>${esc(supportMsg)}</span></a></div>
+    <!-- Complete Detailed Delivery Address -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-gray-100 space-y-2.5 text-xs sm:text-sm">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-extrabold text-gray-900 uppercase tracking-wider text-[11px] sm:text-xs flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Full Delivery Address
+        </h3>
+        <span class="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">Shipping Destination</span>
       </div>
-    </div></div>`;
+      <div class="space-y-2 pt-1">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-900 text-sm sm:text-base">${esc(recipient || pf.name || 'Customer')}</span>
+          ${phone ? `<span class="text-[11px] sm:text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full select-all">+91 ${esc(phone)}</span>` : ''}
+        </div>
+        ${formattedAddress ? `
+          <div class="text-slate-800 font-medium leading-relaxed bg-slate-50 p-3 sm:p-4 rounded-2xl border border-gray-100 space-y-1">
+            <p class="whitespace-pre-line">${esc(formattedAddress)}</p>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+
+    <!-- Complete Payment & Order Attributes -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-gray-100 space-y-2 text-xs sm:text-sm">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-extrabold text-gray-900 uppercase tracking-wider text-[11px] sm:text-xs">Payment Summary & Verification</h3>
+        <span class="font-mono text-[10px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">#TT-${esc(shortNo)}</span>
+      </div>
+      <div class="flex justify-between text-gray-600 pt-1"><span>Payment Method</span><b class="text-gray-900">${esc(PAYLBL[ord.payment_method]||ord.payment_method||'')}</b></div>
+      ${ord.tracking_id ? `<div class="flex justify-between text-gray-600"><span>Courier Tracking No</span><b class="text-slate-900 font-mono">${esc(ord.tracking_id)}</b></div>` : ''}
+      ${ord.coupon?`<div class="flex justify-between text-gray-600"><span>Coupon Applied</span><b class="text-slate-900">${esc(ord.coupon)}</b></div>`:''}
+      ${ord.discount?`<div class="flex justify-between text-gray-600"><span>Discount</span><b class="text-emerald-700 font-bold">−${inr(ord.discount)}</b></div>`:''}
+      <div class="flex justify-between text-gray-600"><span>Shipping / Delivery</span><b class="text-emerald-700 font-bold">FREE</b></div>
+      <div class="flex justify-between text-sm sm:text-base font-extrabold text-slate-900 border-t pt-2.5 mt-2"><span>Total Amount</span><span class="text-emerald-700 font-black text-base sm:text-lg">${inr(ord.total)}</span></div>
+    </div>
+    <div class="text-center pt-2"><a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hi, I need help with my order #'+shortNo)}" target="_blank" rel="noopener" class="text-xs sm:text-sm font-bold text-emerald-700 hover:underline inline-flex items-center gap-1">${ICONS.whatsapp}<span>${esc(supportMsg)}</span></a></div></div>`;
 }
 
 function profileHtml(pf){
