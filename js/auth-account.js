@@ -692,8 +692,10 @@ async function account(section,params){
   else if(section==='wishlist')body=await wishHtml();
   else {
     app.className = 'max-w-6xl mx-auto px-4 pt-5 pb-20 sm:pb-28 sm:min-h-[75vh]';
-    document.documentElement.classList.add('overflow-hidden', 'sm:overflow-auto', 'overscroll-none', 'sm:overscroll-auto');
-    document.body.classList.add('overflow-hidden', 'sm:overflow-auto', 'overscroll-none', 'sm:overscroll-auto', 'touch-none', 'sm:touch-auto');
+    if(window.innerWidth < 640){
+      document.documentElement.classList.add('overflow-hidden', 'overscroll-none');
+      document.body.classList.add('overflow-hidden', 'overscroll-none', 'touch-none');
+    }
     body = hubHtml(pf);
   }
   app.innerHTML=body;
