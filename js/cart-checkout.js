@@ -456,14 +456,14 @@ async function checkout(){
             <!-- First Line: Choose Saved Address Option -->
             ${AL.length ? `
               <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-gray-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span class="text-[11px] font-black uppercase tracking-wider text-gray-500">Currently Selected Address</span>
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <svg class="w-4 h-4 text-gray-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  <div class="min-w-0">
+                    ${addr.line ? `
+                      <p class="text-xs font-bold text-gray-900 truncate">${esc(addr.name)}</p>
+                      <p class="text-[11px] text-gray-500 truncate mt-0.5">${esc(addr.line)}${addr.city ? ', ' + esc(addr.city) : ''}${addr.pincode ? ' - ' + esc(addr.pincode) : ''}</p>
+                    ` : `<p class="text-xs font-bold text-gray-700 truncate">Select a saved address</p>`}
                   </div>
-                  <p class="text-xs font-bold text-gray-900 truncate mt-1">
-                    ${addr.line ? `${esc(addr.name)} – ${esc(addr.line.slice(0, 30))}…` : 'Tap to select an existing saved address'}
-                  </p>
                 </div>
                 <button type="button" id="btn-open-saved-addr-page" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 active:scale-95">
                   <span>Choose Address ➔</span>
