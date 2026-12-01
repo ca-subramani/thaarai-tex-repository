@@ -6,12 +6,11 @@ async function cartView(){
   if(coupon&&!d)toast('Coupon not valid for this cart');
   app.innerHTML=`<div class="max-w-6xl mx-auto"><h1 class="text-xl sm:text-2xl font-extrabold mb-5 text-gray-900">Bag <span class="text-gray-400 text-sm sm:text-base font-semibold">(${L.reduce((n,l)=>n+l.qty,0)})</span></h1>
   <div class="grid grid-cols-1 md:grid-cols-[1fr_360px] lg:grid-cols-[1fr_400px] gap-6 lg:gap-8 items-start"><div class="space-y-3.5">${L.map(l=>`
-   <div class="flex gap-3.5 sm:gap-5 items-start bg-white p-4 sm:p-5 rounded-3xl border border-gray-100 shadow-soft"><a href="#/p/${l.p.id}" class="shrink-0"><img src="${img(l.p)}" alt="" class="w-20 h-24 sm:w-24 sm:h-28 object-cover rounded-2xl bg-gray-50 border"></a>
-    <div class="flex-1 min-w-0"><a href="#/p/${l.p.id}" class="font-bold text-xs sm:text-sm text-gray-900 line-clamp-2 block hover:underline">${esc(l.p.name)}</a>
-     <p class="text-xs sm:text-sm text-gray-500 mt-1">${inr(l.p.price)}</p>
-     <div class="flex items-center gap-3 mt-3.5"><button data-q="${l.id}" data-d="-1" ${l.qty<=1?'disabled':''} aria-label="Less" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-50 transition">−</button><b class="w-5 text-center text-xs sm:text-sm">${l.qty}</b><button data-q="${l.id}" data-d="1" aria-label="More" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 transition">+</button></div>
-     <button data-rm="${l.id}" class="text-[11px] sm:text-xs text-rose-500 font-bold underline mt-3 hover:text-rose-600">Remove</button></div>
-    <b class="text-sm sm:text-base shrink-0 text-gray-900">${inr(l.p.price*l.qty)}</b></div>`).join('')}</div>
+   <div class="flex gap-3.5 sm:gap-5 items-stretch bg-white p-4 sm:p-5 rounded-3xl border border-gray-100 shadow-soft"><a href="#/p/${l.p.id}" class="shrink-0"><img src="${img(l.p)}" alt="" class="w-20 h-24 sm:w-24 sm:h-28 object-cover rounded-2xl bg-gray-50 border"></a>
+    <div class="flex-1 min-w-0 flex flex-col justify-between"><div><a href="#/p/${l.p.id}" class="font-bold text-xs sm:text-sm text-gray-900 line-clamp-2 block hover:underline">${esc(l.p.name)}</a>
+     <p class="text-xs sm:text-sm text-gray-500 mt-1">${inr(l.p.price)}</p></div>
+     <div class="flex items-center gap-3 mt-3"><button data-q="${l.id}" data-d="-1" ${l.qty<=1?'disabled':''} aria-label="Less" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-50 transition">−</button><b class="w-5 text-center text-xs sm:text-sm">${l.qty}</b><button data-q="${l.id}" data-d="1" aria-label="More" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 transition">+</button></div></div>
+    <div class="flex flex-col items-end justify-between shrink-0"><b class="text-sm sm:text-base text-gray-900">${inr(l.p.price*l.qty)}</b><button data-rm="${l.id}" aria-label="Remove item" class="w-8 h-8 rounded-full flex items-center justify-center text-rose-500 hover:text-rose-600 hover:bg-rose-50 transition"><svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div></div>`).join('')}</div>
    <aside class="bg-white rounded-3xl p-5 sm:p-6 text-xs sm:text-sm space-y-3.5 border border-gray-100 shadow-soft md:sticky md:top-24">
     <h2 class="hidden md:block font-extrabold text-sm text-gray-900 pb-1 border-b border-gray-100">Order Summary</h2>
     <div class="flex gap-2"><input id="cp" value="${esc(coupon)}" placeholder="Coupon code" class="border border-gray-200 bg-gray-50 rounded-2xl p-2.5 flex-1 uppercase text-xs"><button id="cpb" class="bg-gray-100 hover:bg-gray-200 px-4 rounded-2xl font-bold text-xs transition">Apply</button></div>
@@ -22,10 +21,11 @@ async function cartView(){
     <a href="#/checkout" class="${btn} block text-center !py-3.5">Checkout</a></aside></div></div>`;
   app.onclick=async e=>{const t=e.target;
     if(t.dataset.q){const i=cart.find(x=>x.id===t.dataset.q);if(!i)return;const line=L.find(x=>x.id===t.dataset.q);const max=(line&&line.p&&line.p.stock)||10;const next=i.qty+Number(t.dataset.d);if(next<1)return;if(next>max)return toast(`Only ${max} available in stock`);i.qty=next;saveCart();cartView()}
-    if(t.dataset.rm){
+    const rmBtn=t.closest('[data-rm]');
+    if(rmBtn){
       const ok=await showModalDialog({title:'Remove Item?',message:'Are you sure you want to remove this item from your bag?',confirmText:'Remove',cancelText:'Cancel',danger:true});
       if(!ok)return;
-      cart=cart.filter(x=>x.id!==t.dataset.rm);saveCart();toast('Removed from bag');cartView()
+      cart=cart.filter(x=>x.id!==rmBtn.dataset.rm);saveCart();toast('Removed from bag');cartView()
     }};
   $('#cpb').onclick=()=>{coupon=$('#cp').value.trim().toUpperCase();cartView()};
 }
