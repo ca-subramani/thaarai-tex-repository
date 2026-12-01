@@ -9,7 +9,7 @@ async function cartView(){
    <div class="flex gap-3.5 sm:gap-5 items-start bg-white p-4 sm:p-5 rounded-3xl border border-gray-100 shadow-soft"><a href="#/p/${l.p.id}" class="shrink-0"><img src="${img(l.p)}" alt="" class="w-20 h-24 sm:w-24 sm:h-28 object-cover rounded-2xl bg-gray-50 border"></a>
     <div class="flex-1 min-w-0"><a href="#/p/${l.p.id}" class="font-bold text-xs sm:text-sm text-gray-900 line-clamp-2 block hover:underline">${esc(l.p.name)}</a>
      <p class="text-xs sm:text-sm text-gray-500 mt-1">${inr(l.p.price)}</p>
-     <div class="flex items-center gap-3 mt-3.5"><button data-q="${l.id}" data-d="-1" aria-label="Less" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 transition">−</button><b class="w-5 text-center text-xs sm:text-sm">${l.qty}</b><button data-q="${l.id}" data-d="1" aria-label="More" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 transition">+</button></div>
+     <div class="flex items-center gap-3 mt-3.5"><button data-q="${l.id}" data-d="-1" ${l.qty<=1?'disabled':''} aria-label="Less" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-50 transition">−</button><b class="w-5 text-center text-xs sm:text-sm">${l.qty}</b><button data-q="${l.id}" data-d="1" aria-label="More" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border grid place-items-center text-sm bg-gray-50 hover:bg-gray-100 transition">+</button></div>
      <button data-rm="${l.id}" class="text-[11px] sm:text-xs text-rose-500 font-bold underline mt-3 hover:text-rose-600">Remove</button></div>
     <b class="text-sm sm:text-base shrink-0 text-gray-900">${inr(l.p.price*l.qty)}</b></div>`).join('')}</div>
    <aside class="bg-white rounded-3xl p-5 sm:p-6 text-xs sm:text-sm space-y-3.5 border border-gray-100 shadow-soft md:sticky md:top-24">
@@ -20,9 +20,13 @@ async function cartView(){
     <div class="flex justify-between text-gray-500"><span>Delivery</span><span class="text-emerald-700 font-bold">FREE</span></div>
     <div class="flex justify-between font-extrabold text-sm sm:text-base border-t pt-3 text-gray-900"><span>Total</span><span>${inr(sub-d)}</span></div>
     <a href="#/checkout" class="${btn} block text-center !py-3.5">Checkout</a></aside></div></div>`;
-  app.onclick=e=>{const t=e.target;
-    if(t.dataset.q){const i=cart.find(x=>x.id===t.dataset.q);i.qty+=+t.dataset.d;if(i.qty<1)cart=cart.filter(x=>x!==i);saveCart();cartView()}
-    if(t.dataset.rm){cart=cart.filter(x=>x.id!==t.dataset.rm);saveCart();cartView()}};
+  app.onclick=async e=>{const t=e.target;
+    if(t.dataset.q){const i=cart.find(x=>x.id===t.dataset.q);if(!i)return;const line=L.find(x=>x.id===t.dataset.q);const max=(line&&line.p&&line.p.stock)||10;const next=i.qty+Number(t.dataset.d);if(next<1)return;if(next>max)return toast(`Only ${max} available in stock`);i.qty=next;saveCart();cartView()}
+    if(t.dataset.rm){
+      const ok=await showModalDialog({title:'Remove Item?',message:'Are you sure you want to remove this item from your bag?',confirmText:'Remove',cancelText:'Cancel',danger:true});
+      if(!ok)return;
+      cart=cart.filter(x=>x.id!==t.dataset.rm);saveCart();toast('Removed from bag');cartView()
+    }};
   $('#cpb').onclick=()=>{coupon=$('#cp').value.trim().toUpperCase();cartView()};
 }
 
