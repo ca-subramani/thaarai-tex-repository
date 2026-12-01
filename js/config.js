@@ -120,11 +120,11 @@ function toast(m, isError=false){
   clearTimeout(el._ht);
   const hideToast = () => {
     clearTimeout(el._t);
-    el.style.transition = 'transform 220ms cubic-bezier(0.4, 0, 1, 1)';
-    el.style.transform = 'translate3d(0, calc(100% + 96px), 0)';
+    el.style.transition = 'transform 240ms cubic-bezier(0.36, 0, 0.66, -0.56)';
+    el.style.transform = 'translate3d(0, calc(100% + 96px), 0) scale(0.92)';
     el._ht = setTimeout(() => {
       el.style.visibility = 'hidden';
-    }, 240);
+    }, 260);
   };
   const closeBtn = $('#toast-close');
   if(closeBtn) closeBtn.onclick = hideToast;
@@ -132,11 +132,11 @@ function toast(m, isError=false){
   el.style.transition = 'none';
   el.style.visibility = 'visible';
   el.style.opacity = '1';
-  el.style.transform = 'translate3d(0, calc(100% + 96px), 0)';
+  el.style.transform = 'translate3d(0, calc(100% + 96px), 0) scale(0.92)';
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      el.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
-      el.style.transform = 'translate3d(0, 0, 0)';
+      el.style.transition = 'transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+      el.style.transform = 'translate3d(0, 0, 0) scale(1)';
     });
   });
 
