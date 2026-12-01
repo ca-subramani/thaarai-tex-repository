@@ -90,6 +90,27 @@ function toast(m, isError=false){
   const cleanMsg = String(m||'').replace(/[\u2705\u2713\u2714\uFE0F]/g, '').trim();
   const isErr = isError || /error|failed|cannot|could not|not found/i.test(cleanMsg);
   const isWarn = !isErr && /minimum|available in stock|max stock|not valid|please |enter |valid |required|login to/i.test(cleanMsg);
+
+  const hideToast = () => {
+    clearTimeout(el._t);
+    el._hiding = true;
+    el.style.transition = 'transform 240ms cubic-bezier(0.36, 0, 0.66, -0.56)';
+    el.style.transform = 'translate3d(0, calc(100% + 96px), 0) scale(0.92)';
+    el._ht = setTimeout(() => {
+      el.style.visibility = 'hidden';
+      el._hiding = false;
+      el._activeMsg = '';
+    }, 260);
+  };
+
+  if(el.style.visibility === 'visible' && !el._hiding && el._activeMsg === cleanMsg){
+    clearTimeout(el._t);
+    el._t = setTimeout(hideToast, 2600);
+    return;
+  }
+
+  el._hiding = false;
+  el._activeMsg = cleanMsg;
   msgEl.textContent = cleanMsg;
 
   if(iconEl){
@@ -118,14 +139,6 @@ function toast(m, isError=false){
 
   clearTimeout(el._t);
   clearTimeout(el._ht);
-  const hideToast = () => {
-    clearTimeout(el._t);
-    el.style.transition = 'transform 240ms cubic-bezier(0.36, 0, 0.66, -0.56)';
-    el.style.transform = 'translate3d(0, calc(100% + 96px), 0) scale(0.92)';
-    el._ht = setTimeout(() => {
-      el.style.visibility = 'hidden';
-    }, 260);
-  };
   const closeBtn = $('#toast-close');
   if(closeBtn) closeBtn.onclick = hideToast;
 
