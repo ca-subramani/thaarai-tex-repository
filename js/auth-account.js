@@ -506,7 +506,7 @@ function hubHtml(pf){
 }
 
 function orderCard(o){
-  const d=new Date(o.created_at), shortId=String(o.id).slice(0,8).toUpperCase();
+  const d=new Date(o.created_at);
   const items = o.items || [];
   const firstItem = items[0] || {};
   const imgSrc = firstItem.image || firstItem.image_url || 'https://placehold.co/80x100?text=Product';
@@ -519,11 +519,10 @@ function orderCard(o){
       <img src="${esc(imgSrc)}" alt="${esc(prodName)}" class="w-14 h-16 sm:w-24 sm:h-28 object-cover rounded-xl sm:rounded-2xl bg-gray-50 border shrink-0">
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] sm:text-xs font-bold text-gray-400 font-mono">#${esc(shortId)}</span>
-          <span class="text-[10px] sm:text-xs text-gray-400 font-medium">${d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span>
+          <h4 class="text-xs sm:text-base font-bold text-gray-900 truncate">${esc(prodName)}<span class="text-[11px] sm:text-sm font-normal text-gray-500">${esc(countExtra)}</span></h4>
+          <span class="text-[10px] sm:text-xs text-gray-400 font-medium shrink-0">${d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</span>
         </div>
-        <h4 class="text-xs sm:text-base font-bold text-gray-900 truncate mt-0.5 sm:mt-1">${esc(prodName)}<span class="text-[11px] sm:text-sm font-normal text-gray-500">${esc(countExtra)}</span></h4>
-        <div class="flex items-center justify-between gap-2 mt-1.5 sm:mt-3">
+        <div class="flex items-center justify-between gap-2 mt-2 sm:mt-3">
           <span class="inline-block text-[10px] sm:text-xs font-bold ${STL[o.order_status] || 'text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full'}">${esc(statusLabel)}</span>
           <span class="text-xs sm:text-lg font-black text-slate-900">${inr(o.total)}</span>
         </div>
