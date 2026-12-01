@@ -280,6 +280,7 @@ async function product(id){
   });
   const onAdd=()=>addCart(p.id,1,p.stock);
   const onBuy=()=>{
+    try{if(navigator.vibrate)navigator.vibrate(5)}catch(_){}
     // Buy Now is strictly 1 quantity, does NOT touch or increase the shopping bag, and goes directly to checkout
     buyNowItem = { id: p.id, qty: 1, p: p };
     location.hash = '#/checkout?mode=buy_now&id=' + encodeURIComponent(p.id);
