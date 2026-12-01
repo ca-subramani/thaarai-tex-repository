@@ -120,19 +120,25 @@ function toast(m, isError=false){
   clearTimeout(el._ht);
   const hideToast = () => {
     clearTimeout(el._t);
-    el.style.transform = 'translateY(calc(100% + 96px))';
+    el.style.transition = 'transform 220ms cubic-bezier(0.4, 0, 1, 1)';
+    el.style.transform = 'translate3d(0, calc(100% + 96px), 0)';
     el._ht = setTimeout(() => {
       el.style.visibility = 'hidden';
-    }, 320);
+    }, 240);
   };
   const closeBtn = $('#toast-close');
   if(closeBtn) closeBtn.onclick = hideToast;
 
+  el.style.transition = 'none';
   el.style.visibility = 'visible';
   el.style.opacity = '1';
-  el.style.transform = 'translateY(calc(100% + 96px))';
-  void el.offsetHeight;
-  el.style.transform = 'translateY(0)';
+  el.style.transform = 'translate3d(0, calc(100% + 96px), 0)';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.transform = 'translate3d(0, 0, 0)';
+    });
+  });
 
   el._t = setTimeout(hideToast, 2600);
 }
