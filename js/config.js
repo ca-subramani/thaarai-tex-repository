@@ -94,7 +94,7 @@ function toast(m, isError=false){
 
   if(iconEl){
     if(isErr){
-      iconEl.className = 'w-6 h-6 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100';
+      iconEl.className = 'w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30';
       iconEl.innerHTML = '<span class="text-xs font-black">✕</span>';
     } else if(isWarn){
       iconEl.className = '';
