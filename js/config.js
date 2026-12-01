@@ -117,26 +117,24 @@ function toast(m, isError=false){
   }
 
   clearTimeout(el._t);
-  el.style.visibility = 'visible';
-  el.style.opacity = '0';
-  el.style.transform = 'translateY(100%)';
-  void el.offsetHeight;
-  el.style.opacity = '1';
-  el.style.transform = 'translateY(0)';
-  el.classList.remove('opacity-0', 'translate-y-full');
-  el.classList.add('opacity-100', 'translate-y-0');
-
-  el._t=setTimeout(()=>{
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(100%)';
-    el.classList.remove('opacity-100', 'translate-y-0');
-    el.classList.add('opacity-0', 'translate-y-full');
-    setTimeout(()=>{
-      if(el.classList.contains('opacity-0')){
-        el.style.visibility = 'hidden';
-      }
+  clearTimeout(el._ht);
+  const hideToast = () => {
+    clearTimeout(el._t);
+    el.style.transform = 'translateY(calc(100% + 96px))';
+    el._ht = setTimeout(() => {
+      el.style.visibility = 'hidden';
     }, 320);
-  }, 2600);
+  };
+  const closeBtn = $('#toast-close');
+  if(closeBtn) closeBtn.onclick = hideToast;
+
+  el.style.visibility = 'visible';
+  el.style.opacity = '1';
+  el.style.transform = 'translateY(calc(100% + 96px))';
+  void el.offsetHeight;
+  el.style.transform = 'translateY(0)';
+
+  el._t = setTimeout(hideToast, 2600);
 }
 
 /* Chrome-Style Neon Loading Line Control (0% -> 100% smooth fill) */
