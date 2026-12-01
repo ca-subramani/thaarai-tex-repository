@@ -300,21 +300,26 @@ async function initAuth(){
   await loadUserData();
 }
 async function toggleWish(id){
+  try{if(navigator.vibrate)navigator.vibrate(5)}catch(_){}
   const p=profile();
   if(!p){toast('Login to save to your wishlist');location.hash='#/login';return}
   try{
+    let added=false;
     if(sb){
       const {data,error}=await sb.rpc('toggle_wishlist',{p_phone:p.phone,p_product:id});
       if(error)return toast('Could not update wishlist');
-      data?wish.add(id):wish.delete(id);
+      added=!!data;
+      added?wish.add(id):wish.delete(id);
     }
     document.querySelectorAll(`[data-w="${id}"]`).forEach(b=>{b.innerHTML=heart(wish.has(id))});
+    toast(added?'Added to wishlist ✓':'Removed from wishlist');
     if((location.hash||'').startsWith('#/account/wishlist'))route();
   }catch{toast('Could not update wishlist');}
 }
 
 /* ===== CART ===== */
 function addCart(id,qty=1,max=10){
+  try{if(navigator.vibrate)navigator.vibrate(5)}catch(_){}
   const e=cart.find(i=>i.id===id);
   if(e){if(e.qty+qty>max)return toast('Max stock reached');e.qty+=qty}else cart.push({id,qty});
   saveCart();toast('Added to bag ✓');
