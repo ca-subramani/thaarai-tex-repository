@@ -562,45 +562,37 @@ async function checkout(){
         <div class="max-w-2xl mx-auto space-y-5 animate-fadeIn">
           ${renderStepperHeader(3)}
           <div class="bg-white border border-gray-100 rounded-3xl p-5 sm:p-7 shadow-soft space-y-4">
-            <div class="flex items-center justify-between border-b pb-3">
+            <div class="flex items-start gap-3 border-b border-slate-100 pb-3.5">
+              <span class="w-9 h-9 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+              </span>
               <div>
-                <h2 class="font-extrabold text-base text-slate-900">Step 3: Payment Details</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Select how you want to pay for this order</p>
+                <h2 class="font-extrabold text-base sm:text-lg text-slate-900 leading-tight">Payment Details</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Choose your preferred payment method</p>
               </div>
-              <button type="button" id="btn-back-to-step2" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                Back to Address
-              </button>
             </div>
 
             <div class="space-y-3 pt-1">
               <!-- Cash on Delivery Option Card -->
-              <label class="block border-2 rounded-2xl p-4 cursor-pointer transition ${method === 'COD' ? 'border-slate-900 bg-slate-50 shadow-sm' : 'border-gray-200 hover:bg-gray-50'}">
-                <div class="flex items-start gap-3">
-                  <input type="radio" name="step-pm" value="COD" ${method === 'COD' ? 'checked' : ''} class="accent-slate-900 w-4 h-4 mt-0.5 shrink-0">
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                      ${ICONS.cash} <span>Cash on Delivery (COD)</span>
-                    </p>
-                    <p class="text-[11px] text-gray-500 mt-1 font-medium leading-relaxed">
-                      Pay safely in cash when your sarees are delivered to your door.
-                    </p>
-                  </div>
-                </div>
+              <label class="flex items-center gap-3.5 border-2 rounded-2xl p-4 cursor-pointer transition ${method === 'COD' ? 'border-slate-900 bg-slate-50/70 shadow-2xs' : 'border-slate-200 bg-white hover:bg-slate-50/50'}">
+                <input type="radio" name="step-pm" value="COD" ${method === 'COD' ? 'checked' : ''} class="accent-slate-900 w-4 h-4 shrink-0">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+                </span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900 flex-1 min-w-0">Cash on Delivery (COD)</span>
               </label>
 
               <!-- UPI / Online Payment Option Card -->
-              <label class="block border-2 rounded-2xl p-4 cursor-pointer transition ${method === 'UPI' ? 'border-slate-900 bg-slate-50 shadow-sm' : 'border-gray-200 hover:bg-gray-50'}">
-                <div class="flex items-start gap-3">
-                  <input type="radio" name="step-pm" value="UPI" ${method === 'UPI' ? 'checked' : ''} class="accent-slate-900 w-4 h-4 mt-0.5 shrink-0">
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                      ${ICONS.upi} <span>Online Payment (UPI / QR / GPay / PhonePe)</span>
-                    </p>
-                    <p class="text-[11px] text-gray-500 mt-1 font-medium leading-relaxed">
-                      Instant scan & pay via any UPI application (GPay, PhonePe, Paytm).
-                    </p>
-                  </div>
+              <label class="flex items-center gap-3.5 border-2 rounded-2xl p-4 cursor-pointer transition ${method === 'UPI' ? 'border-slate-900 bg-slate-50/70 shadow-2xs' : 'border-slate-200 bg-white hover:bg-slate-50/50'}">
+                <input type="radio" name="step-pm" value="UPI" ${method === 'UPI' ? 'checked' : ''} class="accent-slate-900 w-4 h-4 shrink-0">
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/><path d="M10 9l3 2.5L10 14"/></svg>
+                </span>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900 flex-1 min-w-0 leading-snug">Online Payment (UPI / QR / GPay / PhonePe)</span>
+                <div class="flex flex-col items-end gap-1 shrink-0 select-none">
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 leading-none">G Pay</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 leading-none">PhonePe</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 leading-none">Paytm</span>
                 </div>
               </label>
             </div>
@@ -629,18 +621,23 @@ async function checkout(){
             </div>
 
             <!-- Amount summary footer -->
-            <div class="bg-slate-50 rounded-2xl p-4 flex items-center justify-between border border-gray-100">
-              <span class="text-xs font-bold text-gray-500">Payable Amount:</span>
-              <span class="text-lg font-black text-slate-900">${inr(totalPayable)}</span>
+            <div class="bg-slate-50 rounded-2xl px-4 py-3.5 flex items-center justify-between border border-slate-200/80">
+              <div class="flex items-center gap-2.5">
+                <svg class="w-5 h-5 text-slate-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                <span class="text-xs sm:text-sm font-bold text-slate-700">Payable Amount:</span>
+              </div>
+              <span class="text-lg sm:text-xl font-black text-slate-900">${inr(totalPayable)}</span>
             </div>
 
-            <div class="pt-3 flex gap-3">
-              <button type="button" id="btn-back-to-step2-bottom" class="flex-1 py-3.5 px-4 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-slate-800 font-bold text-xs transition">
-                ← Back
+            <div class="pt-2 flex items-center gap-3">
+              <button type="button" id="btn-back-to-step2-bottom" class="py-3.5 px-5 sm:px-6 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>Back</span>
               </button>
-              <button type="button" id="btn-to-step4" class="flex-[2] bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 px-4 rounded-full text-xs shadow-soft transition flex items-center justify-center gap-2">
-                <span>Proceed to Confirmation Check</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              <button type="button" id="btn-to-step4" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 px-5 rounded-full text-xs shadow-soft transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></svg>
+                <span>Proceed to Confirmation</span>
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </button>
             </div>
           </div>
@@ -667,7 +664,6 @@ async function checkout(){
         history.back();
       };
 
-      $('#btn-back-to-step2').onclick = goBackStep2;
       $('#btn-back-to-step2-bottom').onclick = goBackStep2;
 
       $('#btn-to-step4').onclick = () => {
