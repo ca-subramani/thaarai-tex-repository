@@ -1339,6 +1339,22 @@ CREATE POLICY "Allow all for coupons" ON public.coupons FOR ALL USING (true) WIT
             <span>Payment Method</span>
             <b class="text-slate-900">${esc((o.payment_method || 'COD').toUpperCase())}</b>
           </div>
+          ${(() => {
+            const payRef = o.payment_ref || o.upi_ref || o.ref || o.payment_screenshot || '';
+            if(!payRef) return '';
+            if(/^https?:\/\//i.test(payRef) || /^data:image\//i.test(payRef)){
+              return `<div class="pt-2 border-t border-slate-100 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-600 font-semibold">Payment Screenshot</span>
+                  <a href="${esc(payRef)}" target="_blank" rel="noopener" class="text-[11px] font-bold text-emerald-700 hover:underline">View Full ↗</a>
+                </div>
+                <a href="${esc(payRef)}" target="_blank" rel="noopener" class="block rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                  <img src="${esc(payRef)}" alt="Payment Screenshot" class="w-full max-h-56 object-contain bg-white">
+                </a>
+              </div>`;
+            }
+            return `<div class="flex justify-between text-slate-600"><span>Payment Ref</span><b class="font-mono text-slate-900">${esc(payRef)}</b></div>`;
+          })()}
           ${o.coupon ? `<div class="flex justify-between text-slate-600"><span>Coupon</span><b class="text-slate-900">${esc(o.coupon)}</b></div>` : ''}
           ${o.discount ? `<div class="flex justify-between text-slate-600"><span>Discount</span><b class="text-emerald-700">−${fmt(o.discount)}</b></div>` : ''}
           <div class="flex justify-between text-slate-600"><span>Delivery Charge</span><b class="text-emerald-700">FREE</b></div>
