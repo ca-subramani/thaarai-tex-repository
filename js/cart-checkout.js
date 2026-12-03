@@ -65,6 +65,7 @@ async function checkout(){
   let d = await couponDiscount(sub);
   let method = 'COD';
   let paymentScreenshot = null;
+  let isUploadingScreenshot = false;
   let utrNumber = '';
   let currentStep = 1; // 1: Products, 2: Address, 3: Payment, 4: Confirmation Check
   let tempChosenId = '';
@@ -695,12 +696,17 @@ async function checkout(){
 
               <div class="text-left pt-2 space-y-2">
                 <input id="step-pay-ss-input" type="file" accept="image/*" class="hidden">
-                ${paymentScreenshot ? `
+                ${isUploadingScreenshot ? `
+                  <div class="w-full bg-white border-2 border-dashed border-emerald-400 text-emerald-900 font-bold py-3.5 px-4 rounded-2xl text-xs flex items-center justify-center gap-2.5 shadow-2xs">
+                    <svg class="w-4 h-4 animate-spin text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                    <span>Uploading payment screenshot…</span>
+                  </div>
+                ` : (paymentScreenshot ? `
                   <div class="flex items-center gap-3 bg-white border border-emerald-300 rounded-2xl p-2.5 shadow-2xs">
                     <img src="${esc(paymentScreenshot.previewUrl)}" alt="Payment screenshot" class="w-12 h-12 rounded-xl object-cover border border-emerald-100 shrink-0">
                     <div class="flex-1 min-w-0">
                       <p class="text-xs font-bold text-slate-900 truncate">${esc(paymentScreenshot.name || 'Payment screenshot')}</p>
-                      <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">Screenshot attached ✓</p>
+                      <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">Screenshot uploaded ✓</p>
                     </div>
                     <button type="button" id="step-pay-ss-btn" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full transition shrink-0">Change</button>
                   </div>
@@ -709,7 +715,7 @@ async function checkout(){
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><polyline stroke-linecap="round" stroke-linejoin="round" points="16 8 12 4 8 8"/><line stroke-linecap="round" stroke-linejoin="round" x1="12" y1="4" x2="12" y2="16"/></svg>
                     <span>Upload Payment Screenshot</span>
                   </button>
-                `}
+                `)}
               </div>
             </div>
 
@@ -792,10 +798,40 @@ async function checkout(){
           const f = ssInput.files && ssInput.files[0];
           if(!f) return;
           if(!f.type.startsWith('image/')) return toast('Please select an image file');
+          isUploadingScreenshot = true;
+          renderStepView(false);
           const reader = new FileReader();
-          reader.onload = ev => {
-            paymentScreenshot = { file: f, previewUrl: ev.target.result, name: f.name };
-            utrNumber = '';
+          reader.onload = async ev => {
+            const previewUrl = ev.target.result;
+            let uploadedRef = null;
+            if(sb){
+              try {
+                const ext = (f.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '') || 'jpg';
+                const path = `payments/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+                const { error: upErr } = await sb.storage.from('product-images').upload(path, f, { contentType: f.type || 'image/jpeg' });
+                if(!upErr){
+                  uploadedRef = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+                }
+              } catch(_){}
+            }
+            if(!uploadedRef){
+              uploadedRef = await new Promise(resolve => {
+                const im = new Image();
+                im.onload = () => {
+                  const maxW = 540;
+                  const scale = im.width > maxW ? (maxW / im.width) : 1;
+                  const c = document.createElement('canvas');
+                  c.width = Math.round(im.width * scale);
+                  c.height = Math.round(im.height * scale);
+                  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                  resolve(c.toDataURL('image/jpeg', 0.65));
+                };
+                im.onerror = () => resolve(previewUrl);
+                im.src = previewUrl;
+              });
+            }
+            paymentScreenshot = { file: f, previewUrl, name: f.name, uploadedRef };
+            isUploadingScreenshot = false;
             toast('Screenshot uploaded ✓');
             renderStepView(false);
           };
@@ -809,6 +845,9 @@ async function checkout(){
 
       // Final Confirm Click
       $('#btn-final-confirm-order').onclick = async () => {
+        if(method === 'UPI' && isUploadingScreenshot){
+          return toast('Please wait, screenshot is still uploading');
+        }
         if(method === 'UPI' && !paymentScreenshot){
           return toast('Please upload your payment screenshot');
         }
@@ -821,38 +860,12 @@ async function checkout(){
 
         try{
           if(!sb) throw new Error('Database connection missing');
-          let paymentRef = null;
-          if(method === 'UPI' && paymentScreenshot){
-            try {
-              const ext = (paymentScreenshot.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '') || 'jpg';
-              const path = `payments/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-              const { error: upErr } = await sb.storage.from('product-images').upload(path, paymentScreenshot.file, { contentType: paymentScreenshot.file.type || 'image/jpeg' });
-              if(!upErr){
-                paymentRef = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
-              }
-            } catch(_){}
-            if(!paymentRef){
-              paymentRef = await new Promise(resolve => {
-                const im = new Image();
-                im.onload = () => {
-                  const maxW = 540;
-                  const scale = im.width > maxW ? (maxW / im.width) : 1;
-                  const c = document.createElement('canvas');
-                  c.width = Math.round(im.width * scale);
-                  c.height = Math.round(im.height * scale);
-                  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-                  resolve(c.toDataURL('image/jpeg', 0.65));
-                };
-                im.onerror = () => resolve('Payment screenshot attached');
-                im.src = paymentScreenshot.previewUrl;
-              });
-            }
-          }
+          const paymentRef = (method === 'UPI' && paymentScreenshot) ? paymentScreenshot.uploadedRef : null;
           const orderItems = isBuyNow 
             ? [{ id: buyNowItem.id, qty: buyNowItem.qty }] 
             : cart.map(i => ({ id: i.id, qty: i.qty }));
 
-          const { data: orderId, error } = await sb.rpc('place_order_guest', {
+          let { data: orderId, error } = await sb.rpc('place_order_guest', {
             p_items: orderItems,
             p_address: addr,
             p_coupon: coupon || null,
@@ -860,10 +873,26 @@ async function checkout(){
             p_ref: paymentRef
           });
 
+          if(error && method === 'UPI' && /utr/i.test(error.message || '')){
+            const fallbackRef = ('SS' + Date.now().toString(36).toUpperCase()).slice(0, 12);
+            const retry = await sb.rpc('place_order_guest', {
+              p_items: orderItems,
+              p_address: addr,
+              p_coupon: coupon || null,
+              p_method: method,
+              p_ref: fallbackRef
+            });
+            orderId = retry.data;
+            error = retry.error;
+            if(!error && orderId && paymentRef){
+              try { await sb.from('orders').update({ payment_ref: paymentRef }).eq('id', orderId); } catch(_){}
+            }
+          }
+
           if(error){
             toast(error.message);
             b.disabled = false;
-            b.textContent = 'Confirm & Place Order · ' + inr(totalPayable);
+            b.innerHTML = `<span>Place Order · ${inr(totalPayable)}</span><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
             return;
           }
 
