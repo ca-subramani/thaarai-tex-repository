@@ -639,7 +639,39 @@ async function orderDetailView(orderId,pf){
       <div class="flex justify-between text-gray-600"><span>Shipping / Delivery</span><b class="text-emerald-700 font-bold">FREE</b></div>
       <div class="flex justify-between text-sm sm:text-base font-extrabold text-slate-900 border-t pt-2.5 mt-2"><span>Total Amount</span><span class="text-emerald-700 font-black text-base sm:text-lg">${inr(ord.total)}</span></div>
     </div>
-    <div class="text-center pt-2"><a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hi, I need help with my order #'+shortNo)}" target="_blank" rel="noopener" class="text-xs sm:text-sm font-bold text-emerald-700 hover:underline inline-flex items-center gap-1">${ICONS.whatsapp}<span>${esc(supportMsg)}</span></a></div></div>`;
+    <button type="button" id="btn-download-invoice" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-3.5 px-5 rounded-full text-xs sm:text-sm shadow-soft transition flex items-center justify-center gap-2 active:scale-[0.99]">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><polyline stroke-linecap="round" stroke-linejoin="round" points="7 10 12 15 17 10"/><line stroke-linecap="round" stroke-linejoin="round" x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Download Invoice</span>
+    </button>
+    <div class="text-center pt-1"><a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hi, I need help with my order #'+shortNo)}" target="_blank" rel="noopener" class="text-xs sm:text-sm font-bold text-emerald-700 hover:underline inline-flex items-center gap-1">${ICONS.whatsapp}<span>${esc(supportMsg)}</span></a></div></div>`;
+  const dlBtn = $('#btn-download-invoice');
+  if(dlBtn){
+    dlBtn.onclick = async () => {
+      if(dlBtn.disabled) return;
+      dlBtn.disabled = true;
+      const prev = dlBtn.innerHTML;
+      dlBtn.innerHTML = '<span>Generating Invoice PDF…</span>';
+      try {
+        await downloadInvoicePdf({
+          shortNo,
+          customerName: recipient || pf.name || 'Customer',
+          phone,
+          email: pf.email || '',
+          address: formattedAddress,
+          orderDate: createdAt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
+          deliveryDate: new Date(deliveryDate).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
+          items,
+          discount: ord.discount || 0,
+          total: ord.total,
+          paymentMethod: PAYLBL[ord.payment_method] || ord.payment_method || 'Cash on Delivery',
+          statusLabel: SLBL[status] || status
+        });
+      } finally {
+        dlBtn.disabled = false;
+        dlBtn.innerHTML = prev;
+      }
+    };
+  }
 }
 
 function profileHtml(pf){
