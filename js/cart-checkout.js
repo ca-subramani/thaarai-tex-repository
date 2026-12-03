@@ -94,29 +94,34 @@ async function checkout(){
       { num: 3, label: 'Payment' },
       { num: 4, label: 'Confirm' }
     ];
+    const segColor = idx => activeStep > idx + 1 ? 'bg-emerald-600' : (activeStep === idx + 1 ? 'bg-slate-900' : 'bg-slate-200');
+    const tickSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
     return `
-      <div class="w-full max-w-2xl mx-auto mb-6 px-4 sm:px-6">
-        <div class="flex items-start justify-between">
-          ${steps.map((st, idx) => {
-            const isCompleted = activeStep > st.num;
-            const isCurrent = activeStep === st.num;
-            const lineColor = activeStep > st.num + 1 ? 'bg-emerald-600' : (activeStep === st.num + 1 ? 'bg-slate-900' : 'bg-slate-200');
-            return `
-              <div class="flex flex-col items-center shrink-0">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-black text-xs transition-all ${
-                  isCurrent ? 'bg-slate-900 text-white shadow-sm' :
-                  (isCompleted ? 'bg-emerald-600 text-white' : 'bg-white border-2 border-slate-300 text-slate-400')
-                }">
-                  ${isCompleted ? '✓' : st.num}
+      <div class="w-full max-w-2xl mx-auto mb-6 px-2 sm:px-6">
+        <div class="relative">
+          <div class="absolute top-4 left-[12.5%] w-[25%] h-[2px] -translate-y-1/2 ${segColor(1)}"></div>
+          <div class="absolute top-4 left-[37.5%] w-[25%] h-[2px] -translate-y-1/2 ${segColor(2)}"></div>
+          <div class="absolute top-4 left-[62.5%] w-[25%] h-[2px] -translate-y-1/2 ${segColor(3)}"></div>
+          <div class="grid grid-cols-4">
+            ${steps.map(st => {
+              const isCompleted = activeStep > st.num;
+              const isCurrent = activeStep === st.num;
+              return `
+                <div class="relative z-10 flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-xs transition-all ${
+                    isCurrent ? 'bg-slate-900 text-white shadow-sm' :
+                    (isCompleted ? 'bg-emerald-600 text-white' : 'bg-white border-2 border-slate-300 text-slate-400')
+                  }">
+                    ${isCompleted ? tickSvg : st.num}
+                  </div>
+                  <span class="text-[11px] sm:text-xs font-bold mt-1.5 ${isCurrent ? 'text-slate-900 font-extrabold' : 'text-slate-500'}">
+                    ${st.label}
+                  </span>
+                  ${isCurrent ? '<span class="w-14 sm:w-16 h-[2.5px] rounded-full bg-slate-900 mt-1.5"></span>' : ''}
                 </div>
-                <span class="text-[11px] sm:text-xs font-bold mt-1.5 ${isCurrent ? 'text-slate-900 font-extrabold' : 'text-slate-500'}">
-                  ${st.label}
-                </span>
-                ${isCurrent ? '<span class="w-12 sm:w-14 h-[2.5px] rounded-full bg-slate-900 mt-1.5"></span>' : ''}
-              </div>
-              ${idx < steps.length - 1 ? `<div class="flex-1 h-[2px] mt-4 mx-1.5 sm:mx-2 rounded-full transition-colors duration-300 ${lineColor}"></div>` : ''}
-            `;
-          }).join('')}
+              `;
+            }).join('')}
+          </div>
         </div>
       </div>
     `;
