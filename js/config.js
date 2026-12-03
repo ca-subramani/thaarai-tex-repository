@@ -89,7 +89,7 @@ function toast(m, isError=false){
 
   const cleanMsg = String(m||'').replace(/[\u2705\u2713\u2714\uFE0F]/g, '').trim();
   const isErr = isError || /error|failed|cannot|could not|not found/i.test(cleanMsg);
-  const isWarn = !isErr && /minimum|available in stock|max stock|not valid|please |enter |valid |required|login to|after delivery/i.test(cleanMsg);
+  const isWarn = !isErr && /minimum|available in stock|max stock|not valid|please |enter |valid |required|login to|after your order is delivered/i.test(cleanMsg);
 
   const hideToast = () => {
     clearTimeout(el._t);
