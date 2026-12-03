@@ -442,61 +442,52 @@ async function checkout(){
         <div class="max-w-2xl mx-auto space-y-5 animate-fadeIn">
           ${renderStepperHeader(2)}
           <form id="step-addr-form" class="bg-white border border-gray-100 rounded-3xl p-5 sm:p-7 shadow-soft space-y-4">
-            <div class="flex items-center justify-between border-b pb-3">
-              <div>
-                <h2 class="font-extrabold text-base text-slate-900">Step 2: Delivery Address</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Confirm or enter your delivery address</p>
-              </div>
-              <button type="button" id="btn-back-to-step1" class="text-xs font-bold text-slate-600 hover:text-slate-900 underline flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                Back to Products
-              </button>
+            <div class="border-b border-slate-100 pb-3.5">
+              <h2 class="font-extrabold text-base sm:text-lg text-slate-900 leading-tight">Delivery Address</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Confirm or enter your delivery address</p>
             </div>
 
-            <!-- First Line: Choose Saved Address Option -->
+            <!-- Saved Address Quick Card + OR Divider -->
             ${AL.length ? `
-              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                <div class="flex items-start gap-2.5 min-w-0">
-                  <svg class="w-4 h-4 text-gray-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 shadow-2xs">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-9 h-9 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  </span>
                   <div class="min-w-0">
                     ${addr.line ? `
-                      <p class="text-xs font-bold text-gray-900 truncate">${esc(addr.name)}</p>
-                      <p class="text-[11px] text-gray-500 truncate mt-0.5">${esc(addr.line)}${addr.city ? ', ' + esc(addr.city) : ''}${addr.pincode ? ' - ' + esc(addr.pincode) : ''}</p>
-                    ` : `<p class="text-xs font-bold text-gray-700 truncate">Select a saved address</p>`}
+                      <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${esc(addr.name)}</p>
+                      <p class="text-[11px] text-slate-500 truncate mt-0.5">${esc(addr.line)}${addr.city ? ', ' + esc(addr.city) : ''}${addr.pincode ? ' - ' + esc(addr.pincode) : ''}</p>
+                    ` : `<p class="text-xs font-bold text-slate-700 truncate">Select a saved address</p>`}
                   </div>
                 </div>
-                <button type="button" id="btn-open-saved-addr-page" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5 active:scale-95">
-                  <span>Choose Address ➔</span>
+                <button type="button" id="btn-open-saved-addr-page" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-full transition shadow-sm flex items-center gap-1.5 active:scale-95 whitespace-nowrap">
+                  <span>Choose Address</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                 </button>
+              </div>
+              <div class="flex items-center gap-3 py-0.5">
+                <div class="h-px bg-slate-200 flex-1"></div>
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">OR</span>
+                <div class="h-px bg-slate-200 flex-1"></div>
               </div>
             ` : ''}
 
-            <!-- Enter Address Section (Autofilled with chosen address or editable for new users) -->
-            <div class="pt-1 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  ${addr.line ? 'Delivery Address Details (Autofilled)' : 'Enter Delivery Address'}
-                </span>
-              </div>
-
-              ${input('a-name','Full name',`required placeholder="Enter full name" value="${esc(addr.name||'')}"`)}
-              ${input('a-phone','Mobile Number (10 digits)',`required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number" value="${esc(addr.phone||'')}"`)}
-              ${input('a-pin','Pincode',`required pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6-digit pincode" value="${esc(addr.pincode||'')}"`)}
-              <div class="grid grid-cols-2 gap-3">
-                ${input('a-city','City / District',`required placeholder="City" value="${esc(addr.city||'')}"`)}
-                ${input('a-state','State',`required value="${esc(addr.state||'Tamil Nadu')}"`)}
-              </div>
-              <label class="block text-xs font-semibold text-gray-700">Door No, Building Name, Street & Area
-                <textarea id="a-line" required rows="2" placeholder="Complete address..." class="mt-1 w-full border border-gray-200 rounded-2xl p-3 text-xs outline-none focus:border-slate-900 font-medium">${esc(addr.line||'')}</textarea>
-              </label>
+            <!-- Enter New Address Fields -->
+            <div class="space-y-3">
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">
+                ${addr.line ? 'Delivery Address Details' : 'Enter New Address'}
+              </h3>
+              ${addrFieldsHtml(addr)}
             </div>
 
-            <!-- Next Payment Option Button -->
-            <div class="pt-3 flex gap-3">
-              <button type="button" id="btn-back-to-step1-bottom" class="flex-1 py-3.5 px-4 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-slate-800 font-bold text-xs transition">
-                ← Back
+            <!-- Bottom Actions -->
+            <div class="pt-2 flex items-center gap-3">
+              <button type="button" id="btn-back-to-step1-bottom" class="py-3.5 px-5 sm:px-6 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>Back</span>
               </button>
-              <button type="submit" class="flex-[2] bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 px-4 rounded-full text-xs shadow-soft transition flex items-center justify-center gap-2">
+              <button type="submit" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 px-5 rounded-full text-xs shadow-soft transition flex items-center justify-center gap-2 active:scale-[0.99]">
                 <span>Proceed to Payment</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </button>
@@ -509,7 +500,6 @@ async function checkout(){
         history.back();
       };
 
-      $('#btn-back-to-step1').onclick = goBackStep1;
       $('#btn-back-to-step1-bottom').onclick = goBackStep1;
 
       // Click "Choose Address" to open separate saved addresses page
