@@ -705,7 +705,7 @@ async function checkout(){
                         <svg class="w-4 h-4 animate-spin text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                         <span>Uploading…</span>
                       </span>
-                      <span class="text-[11px] font-extrabold text-emerald-700"><span id="ss-upload-pct">${uploadProgressPct}%</span> · ${esc(uploadSizeLabel)}</span>
+                      <span class="text-[11px] font-extrabold text-emerald-700"><span id="ss-upload-pct">${uploadProgressPct}%</span> · <span id="ss-upload-size">${esc(uploadSizeLabel)}</span></span>
                     </div>
                     <div class="w-full h-1.5 bg-emerald-100 rounded-full overflow-hidden">
                       <div id="ss-upload-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-150" style="width:${uploadProgressPct}%"></div>
@@ -808,62 +808,91 @@ async function checkout(){
           const f = ssInput.files && ssInput.files[0];
           if(!f) return;
           if(!f.type.startsWith('image/')) return toast('Please select an image file');
-          uploadSizeLabel = (f.size / (1024 * 1024)).toFixed(2) + ' MB';
-          uploadProgressPct = 10;
+          const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+          uploadSizeLabel = fmtSize(f.size);
+          uploadProgressPct = 0;
           isUploadingScreenshot = true;
           renderStepView(false);
 
-          const setPct = pct => {
+          const updateUI = (pct, sizeTxt) => {
             uploadProgressPct = pct;
+            if(sizeTxt) uploadSizeLabel = sizeTxt;
             const pEl = $('#ss-upload-pct');
+            const sEl = $('#ss-upload-size');
             const bEl = $('#ss-upload-bar');
             if(pEl) pEl.textContent = pct + '%';
+            if(sEl && sizeTxt) sEl.textContent = sizeTxt;
             if(bEl) bEl.style.width = pct + '%';
           };
 
-          const progTimer = setInterval(() => {
-            if(uploadProgressPct < 88) setPct(Math.min(88, uploadProgressPct + 12));
-          }, 120);
-
           const reader = new FileReader();
           reader.onload = async ev => {
-            setPct(55);
-            const previewUrl = ev.target.result;
+            const rawUrl = ev.target.result;
+            // Compress in background without blocking UI
+            const compressed = await new Promise(resolve => {
+              const im = new Image();
+              im.onload = () => {
+                const maxSide = 900;
+                const scale = Math.min(1, maxSide / Math.max(im.width || 1, im.height || 1));
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(im.width * scale));
+                c.height = Math.max(1, Math.round(im.height * scale));
+                c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                const dataUrl = c.toDataURL('image/jpeg', 0.72);
+                c.toBlob(blob => resolve({ blob, dataUrl }), 'image/jpeg', 0.72);
+              };
+              im.onerror = () => resolve({ blob: f, dataUrl: rawUrl });
+              im.src = rawUrl;
+            });
+
+            const uploadBlob = compressed.blob || f;
+            const compressedSizeLabel = fmtSize(uploadBlob.size);
+            updateUI(5, '0 KB / ' + compressedSizeLabel);
+
             let uploadedRef = null;
-            if(sb){
+            if(sb && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined'){
               try {
-                const ext = (f.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '') || 'jpg';
-                const path = `payments/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-                const { error: upErr } = await sb.storage.from('product-images').upload(path, f, { contentType: f.type || 'image/jpeg' });
-                if(!upErr){
+                const path = `payments/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+                let authToken = SUPABASE_ANON_KEY;
+                try {
+                  const { data: sess } = await sb.auth.getSession();
+                  if(sess?.session?.access_token) authToken = sess.session.access_token;
+                } catch(_){}
+
+                const ok = await new Promise(resolve => {
+                  const xhr = new XMLHttpRequest();
+                  xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/product-images/${path}`, true);
+                  xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
+                  xhr.setRequestHeader('Authorization', `Bearer ${authToken}`);
+                  xhr.setRequestHeader('Content-Type', 'image/jpeg');
+                  xhr.setRequestHeader('x-upsert', 'true');
+                  xhr.upload.onprogress = e => {
+                    if(e.lengthComputable && e.total > 0){
+                      const pct = Math.min(99, Math.max(5, Math.round((e.loaded / e.total) * 100)));
+                      updateUI(pct, `${fmtSize(e.loaded)} / ${fmtSize(e.total)}`);
+                    }
+                  };
+                  xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
+                  xhr.onerror = () => resolve(false);
+                  xhr.send(uploadBlob);
+                });
+
+                if(ok){
                   uploadedRef = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
                 }
               } catch(_){}
             }
+
             if(!uploadedRef){
-              uploadedRef = await new Promise(resolve => {
-                const im = new Image();
-                im.onload = () => {
-                  const maxW = 540;
-                  const scale = im.width > maxW ? (maxW / im.width) : 1;
-                  const c = document.createElement('canvas');
-                  c.width = Math.round(im.width * scale);
-                  c.height = Math.round(im.height * scale);
-                  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-                  resolve(c.toDataURL('image/jpeg', 0.65));
-                };
-                im.onerror = () => resolve(previewUrl);
-                im.src = previewUrl;
-              });
+              uploadedRef = compressed.dataUrl;
             }
-            clearInterval(progTimer);
-            setPct(100);
-            paymentScreenshot = { file: f, previewUrl, name: f.name, sizeLabel: uploadSizeLabel, uploadedRef };
+            updateUI(100, compressedSizeLabel);
+            paymentScreenshot = { file: uploadBlob, previewUrl: compressed.dataUrl, name: f.name, sizeLabel: compressedSizeLabel, uploadedRef };
             setTimeout(() => {
               isUploadingScreenshot = false;
               toast('Screenshot uploaded ✓');
               renderStepView(false);
-            }, 180);
+            }, 150);
           };
           reader.readAsDataURL(f);
         };
