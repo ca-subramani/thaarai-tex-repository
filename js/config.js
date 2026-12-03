@@ -378,3 +378,153 @@ function addrFieldsHtml(a = {}, phoneFallback = ''){
   </div>`;
 }
 
+function buildInvoiceHtml(inv){
+  const bName = (inv.brandName || SET?.brand?.name || 'THAARAI TEX').toUpperCase();
+  const bTag = (inv.brandTag || SET?.brand?.tagline || 'PREMIUM SAREES').toUpperCase();
+  const items = inv.items || [];
+  const subTotal = items.reduce((s, i) => s + Number(i.price || 0) * Number(i.quantity || 1), 0);
+  const disc = Number(inv.discount || 0);
+  const grandTotal = Number(inv.total ?? Math.max(0, subTotal - disc));
+  const rowCount = Math.max(items.length, 4);
+  let rowsHtml = '';
+  for(let idx = 0; idx < rowCount; idx++){
+    const it = items[idx];
+    const sl = String(idx + 1).padStart(2, '0');
+    if(it){
+      const qty = Number(it.quantity || 1);
+      const unit = Number(it.price || 0);
+      rowsHtml += `<tr>
+        <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#334155;font-weight:600;width:54px;">${sl}</td>
+        <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-weight:600;">${esc(it.name || 'Saree')}</td>
+        <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#334155;text-align:right;white-space:nowrap;">${inr(unit)}</td>
+        <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#334155;text-align:center;width:64px;">${String(qty).padStart(2,'0')}</td>
+        <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-weight:700;text-align:right;white-space:nowrap;">${inr(unit * qty)}</td>
+      </tr>`;
+    } else {
+      rowsHtml += `<tr>
+        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;color:#cbd5e1;">${sl}</td>
+        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">&nbsp;</td>
+        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">&nbsp;</td>
+        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">&nbsp;</td>
+        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">&nbsp;</td>
+      </tr>`;
+    }
+  }
+  return `
+  <div style="width:794px;min-height:1122px;background:#ffffff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#0f172a;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;">
+    <!-- Top Wave Header -->
+    <div style="position:relative;">
+      <svg viewBox="0 0 794 170" style="width:100%;height:170px;display:block;" preserveAspectRatio="none">
+        <path d="M0,0 L560,0 C445,85 335,148 0,145 Z" fill="#103742"/>
+        <path d="M582,0 C462,92 345,156 0,153" fill="none" stroke="#eab308" stroke-width="2.5"/>
+      </svg>
+      <div style="position:absolute;top:46px;left:48px;color:#ffffff;font-size:34px;font-weight:900;letter-spacing:0.06em;">INVOICE</div>
+      <div style="position:absolute;top:40px;right:48px;text-align:right;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:2px solid #103742;border-radius:10px;margin-bottom:6px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#103742" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div style="font-size:18px;font-weight:900;letter-spacing:0.06em;color:#0f172a;line-height:1.15;">${esc(bName)}</div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.22em;color:#64748b;margin-top:3px;">${esc(bTag)}</div>
+      </div>
+    </div>
+
+    <!-- Body Content -->
+    <div style="padding:18px 48px 24px 48px;flex:1;">
+      <!-- Invoice To & Meta -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:28px;">
+        <div style="max-width:58%;">
+          <div style="font-size:12px;color:#64748b;font-weight:600;margin-bottom:4px;">Invoice To:</div>
+          <div style="font-size:18px;font-weight:800;color:#0f172a;margin-bottom:8px;">${esc(inv.customerName || 'Customer')}</div>
+          ${inv.phone ? `<div style="font-size:12px;color:#334155;line-height:1.6;"><span style="display:inline-block;width:22px;font-weight:700;color:#64748b;">P :</span>+91 ${esc(inv.phone)}</div>` : ''}
+          ${inv.email ? `<div style="font-size:12px;color:#334155;line-height:1.6;"><span style="display:inline-block;width:22px;font-weight:700;color:#64748b;">E :</span>${esc(inv.email)}</div>` : ''}
+          ${inv.address ? `<div style="font-size:12px;color:#334155;line-height:1.55;margin-top:2px;white-space:pre-line;"><span style="display:inline-block;width:22px;font-weight:700;color:#64748b;">A :</span>${esc(inv.address)}</div>` : ''}
+        </div>
+        <div style="text-align:left;min-width:210px;font-size:12px;color:#334155;line-height:1.9;">
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#64748b;font-weight:600;">Invoice No :</span><b style="color:#0f172a;">#TT-${esc(inv.shortNo || '')}</b></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#64748b;font-weight:600;">Date :</span><b style="color:#0f172a;">${esc(inv.orderDate || '')}</b></div>
+          ${inv.deliveryDate ? `<div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#64748b;font-weight:600;">Delivery :</span><b style="color:#0f172a;">${esc(inv.deliveryDate)}</b></div>` : ''}
+        </div>
+      </div>
+
+      <!-- Items Table -->
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:28px;border:1px solid #e2e8f0;">
+        <thead>
+          <tr style="background:#103742;color:#ffffff;">
+            <th style="padding:11px 14px;text-align:left;font-weight:700;">SL</th>
+            <th style="padding:11px 14px;text-align:left;font-weight:700;">Item Description</th>
+            <th style="padding:11px 14px;text-align:right;font-weight:700;">Price</th>
+            <th style="padding:11px 14px;text-align:center;font-weight:700;">Qty.</th>
+            <th style="padding:11px 14px;text-align:right;font-weight:700;">Total</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <!-- Payment Info & Totals -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:28px;margin-bottom:32px;">
+        <div style="max-width:52%;font-size:12px;color:#475569;line-height:1.7;">
+          <div style="font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">PAYMENT INFO</div>
+          <div><span style="color:#64748b;">Method :</span> <b style="color:#0f172a;">${esc(inv.paymentMethod || 'Cash on Delivery')}</b></div>
+          <div><span style="color:#64748b;">Order ID :</span> <b style="color:#0f172a;">#TT-${esc(inv.shortNo || '')}</b></div>
+          <div><span style="color:#64748b;">Status :</span> <b style="color:#0f172a;">${esc(inv.statusLabel || 'Placed')}</b></div>
+          <div style="margin-top:18px;">
+            <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">Terms &amp; Conditions:</div>
+            <div style="font-size:11px;color:#64748b;line-height:1.55;">All handloom sarees are quality-checked prior to dispatch. For any assistance or order queries, please reach out on WhatsApp.</div>
+          </div>
+          <div style="margin-top:26px;">
+            <div style="font-family:Georgia,serif;font-style:italic;font-size:17px;color:#103742;margin-bottom:4px;">${esc(bName)}</div>
+            <div style="width:130px;border-top:1.5px solid #0f172a;padding-top:4px;font-weight:800;font-size:12px;color:#0f172a;">Signature</div>
+          </div>
+        </div>
+
+        <div style="min-width:230px;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;padding:5px 12px;color:#475569;"><span>Sub Total :</span><b style="color:#0f172a;">${inr(subTotal)}</b></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 12px;color:#047857;"><span>Discount :</span><b>−${inr(disc)}</b></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 12px;color:#475569;margin-bottom:10px;"><span>Delivery :</span><b style="color:#047857;">FREE</b></div>
+          <div style="background:#103742;color:#ffffff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;">
+            <span>Total :</span>
+            <span>${inr(grandTotal)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Wave Footer -->
+    <div style="position:relative;height:150px;">
+      <svg viewBox="0 0 794 150" style="width:100%;height:150px;display:block;" preserveAspectRatio="none">
+        <path d="M235,150 C360,65 480,15 794,25 L794,150 Z" fill="#103742"/>
+        <path d="M212,150 C342,58 468,6 794,16" fill="none" stroke="#eab308" stroke-width="2.5"/>
+      </svg>
+      <div style="position:absolute;bottom:26px;right:48px;text-align:right;color:#ffffff;font-size:12px;line-height:1.7;">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">Get in Touch</div>
+        <div>${esc(inv.supportPhone || WHATSAPP || '')}</div>
+        <div style="opacity:0.9;">thaaraitex.in</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function downloadInvoicePdf(inv){
+  if(typeof html2pdf === 'undefined'){
+    toast('PDF generator loading, please try again');
+    return;
+  }
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;';
+  wrap.innerHTML = buildInvoiceHtml(inv);
+  document.body.appendChild(wrap);
+  try {
+    const filename = `Thaarai-Tex-Invoice-${inv.shortNo || 'ORDER'}.pdf`;
+    await html2pdf().set({
+      margin: 0,
+      filename,
+      image: { type: 'jpeg', quality: 0.96 },
+      html2canvas: { scale: 2, useCORS: true, logging: false },
+      jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait' }
+    }).from(wrap.firstElementChild).save();
+    toast('Invoice downloaded ✓');
+  } finally {
+    wrap.remove();
+  }
+}
+
