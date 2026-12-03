@@ -522,8 +522,8 @@ async function checkout(){
         };
       }
 
-      // Submit Form -> Saves to saved addresses & Proceeds to Step 3 (Payment)
-      $('#step-addr-form').onsubmit = async e => {
+      // Submit Form -> Saves to saved addresses in background & Proceeds instantly to Step 3 (Payment)
+      $('#step-addr-form').onsubmit = e => {
         e.preventDefault();
         addr = {
           ...addr,
@@ -535,23 +535,19 @@ async function checkout(){
           line: $('#a-line').value.trim()
         };
 
-        // Automatically save to user's saved address list if not already saved
-        try {
-          const currentList = await getAddrs();
-          const existing = currentList.find(x => 
-            x.line.trim().toLowerCase() === addr.line.trim().toLowerCase() && 
-            x.pincode.trim() === addr.pincode.trim()
-          );
-          if(!existing){
-            const newEntry = {
-              ...addr,
-              id: Date.now().toString(36),
-              def: !currentList.length
-            };
-            AL.push(newEntry);
-            await setAddrs([...currentList, newEntry]);
-          }
-        } catch(err){}
+        const existing = AL.find(x =>
+          (x.line || '').trim().toLowerCase() === addr.line.toLowerCase() &&
+          (x.pincode || '').trim() === addr.pincode
+        );
+        if(!existing){
+          const newEntry = {
+            ...addr,
+            id: Date.now().toString(36),
+            def: !AL.length
+          };
+          AL.push(newEntry);
+          setAddrs([...AL]).catch(() => {});
+        }
 
         currentStep = 3;
         pushCheckoutState(3, false);
