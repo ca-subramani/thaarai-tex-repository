@@ -215,23 +215,13 @@ async function checkout(){
               `).join('')}
             </div>
 
-            <!-- Coupon Code Section -->
-            <div class="pt-3 border-t">
-              <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Apply Discount Coupon</label>
-              <div class="flex gap-2">
-                <input id="step-cp" value="${esc(coupon)}" placeholder="Enter coupon code (e.g. THAARAI10)" class="border border-gray-200 bg-gray-50 rounded-2xl px-4 py-2.5 flex-1 uppercase text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-slate-900">
-                <button type="button" id="step-cpb" class="bg-slate-900 hover:bg-slate-800 text-white px-5 rounded-2xl font-bold text-xs transition shadow-sm">Apply</button>
-              </div>
-            </div>
-
             <!-- Pricing Breakdown Card -->
             <div class="bg-slate-50 border border-gray-100 rounded-2xl p-4 text-xs space-y-2">
               <div class="flex justify-between text-gray-600"><span>Items Subtotal</span><span class="font-bold text-slate-900">${inr(sub)}</span></div>
-              <div class="flex justify-between text-emerald-700 font-bold"><span>Coupon Discount</span><span>−${inr(d)}</span></div>
               <div class="flex justify-between text-gray-600"><span>Delivery Charges</span><span class="text-emerald-700 font-bold">FREE</span></div>
               <div class="flex justify-between font-black text-base border-t border-gray-200 pt-2 text-slate-900">
                 <span>Total Amount</span>
-                <span class="text-slate-950">${inr(sub - d)}</span>
+                <span class="text-slate-950">${inr(sub)}</span>
               </div>
             </div>
 
@@ -246,13 +236,6 @@ async function checkout(){
       `;
 
       // Step 1 Events
-      $('#step-cpb').onclick = async () => {
-        coupon = $('#step-cp').value.trim().toUpperCase();
-        await recalculateTotals();
-        toast(coupon ? (d ? 'Coupon applied ✓' : 'Coupon not valid or minimum not met') : 'Coupon removed');
-        renderStepView(false);
-      };
-
       $('#btn-to-step2').onclick = () => {
         currentStep = 2;
         pushCheckoutState(2, false);
@@ -625,13 +608,34 @@ async function checkout(){
               </div>
             </div>
 
-            <!-- Amount summary footer -->
-            <div class="bg-slate-50 rounded-2xl px-4 py-3.5 flex items-center justify-between border border-slate-200/80">
-              <div class="flex items-center gap-2.5">
-                <svg class="w-5 h-5 text-slate-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
-                <span class="text-xs sm:text-sm font-bold text-slate-700">Payable Amount:</span>
+            <!-- Apply Discount Coupon Box -->
+            <div class="pt-1">
+              <label for="step-cp" class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                <svg class="w-4 h-4 text-slate-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M9 12h.01"/><path d="M15 12h.01"/><path d="m10 15 4-6"/></svg>
+                <span>Apply Discount Coupon</span>
+              </label>
+              <div class="flex gap-2">
+                <div class="flex items-center gap-2.5 border border-slate-200 bg-white rounded-2xl px-3.5 py-2.5 flex-1 focus-within:border-slate-900 focus-within:ring-1 focus-within:ring-slate-900 transition">
+                  <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                  <input id="step-cp" value="${esc(coupon)}" class="w-full bg-transparent uppercase text-xs font-bold text-slate-900 outline-none">
+                </div>
+                <button type="button" id="step-cpb" class="bg-slate-900 hover:bg-slate-800 text-white px-5 rounded-2xl font-bold text-xs transition shadow-sm shrink-0">Apply</button>
               </div>
-              <span class="text-lg sm:text-xl font-black text-slate-900">${inr(totalPayable)}</span>
+            </div>
+
+            <!-- Amount summary footer -->
+            <div class="bg-slate-50 rounded-2xl px-4 py-3.5 space-y-2 border border-slate-200/80">
+              <div class="flex items-center justify-between text-xs text-emerald-700 font-bold">
+                <span>Coupon Discount</span>
+                <span>−${inr(d)}</span>
+              </div>
+              <div class="flex items-center justify-between border-t border-slate-200/80 pt-2">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-5 h-5 text-slate-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                  <span class="text-xs sm:text-sm font-bold text-slate-700">Payable Amount:</span>
+                </div>
+                <span class="text-lg sm:text-xl font-black text-slate-900">${inr(totalPayable)}</span>
+              </div>
             </div>
 
             <div class="pt-2 flex items-center gap-3">
@@ -656,6 +660,13 @@ async function checkout(){
           new QRCode(qrEl, { text: upiLink, width: 140, height: 140 });
         }
       }
+
+      $('#step-cpb').onclick = async () => {
+        coupon = $('#step-cp').value.trim().toUpperCase();
+        await recalculateTotals();
+        toast(coupon ? (d ? 'Coupon applied ✓' : 'Coupon not valid or minimum not met') : 'Coupon removed');
+        renderStepView(false);
+      };
 
       document.querySelectorAll('input[name=step-pm]').forEach(r => {
         r.onchange = () => {
