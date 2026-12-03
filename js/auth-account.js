@@ -646,14 +646,14 @@ async function orderDetailView(orderId,pf){
           : '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'}
         <span>Download Invoice</span>
       </button>
-      ${status === 'delivered' ? '' : '<p class="text-[11px] text-center text-slate-500 font-medium">You can download invoice after product delivered</p>'}
+      ${status === 'delivered' ? '' : '<p class="text-[11px] text-center text-slate-500 font-medium">Invoice will be available for download once your order is delivered.</p>'}
     </div>
     <div class="text-center pt-1"><a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hi, I need help with my order #'+shortNo)}" target="_blank" rel="noopener" class="text-xs sm:text-sm font-bold text-emerald-700 hover:underline inline-flex items-center gap-1">${ICONS.whatsapp}<span>${esc(supportMsg)}</span></a></div></div>`;
   const dlBtn = $('#btn-download-invoice');
   if(dlBtn){
     dlBtn.onclick = async () => {
       if(status !== 'delivered'){
-        return toast('Download after delivery');
+        return toast('Invoice can be downloaded after your order is delivered');
       }
       if(dlBtn.disabled) return;
       dlBtn.disabled = true;
