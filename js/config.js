@@ -349,3 +349,32 @@ const stars=n=>{
   return `<span class="inline-flex items-center gap-0.5">${html}</span>`;
 };
 
+function addrFieldsHtml(a = {}, phoneFallback = ''){
+  const svg = d => `<svg class="w-[18px] h-[18px] text-slate-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const box = (id, label, icon, body, topAlign = false) => `
+    <label for="${id}" class="flex ${topAlign ? 'items-start pt-3 pb-2.5' : 'items-center py-2.5'} gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 focus-within:border-slate-900 focus-within:ring-1 focus-within:ring-slate-900 transition cursor-text">
+      <span class="${topAlign ? 'mt-0.5' : ''}">${icon}</span>
+      <div class="flex-1 min-w-0">
+        <span class="block text-[11px] font-medium text-slate-500 leading-tight">${label}</span>
+        ${body}
+      </div>
+    </label>`;
+  const inpCls = 'w-full bg-transparent text-[13px] sm:text-sm font-bold text-slate-900 placeholder-slate-400 outline-none mt-0.5 leading-snug';
+  return `<div class="space-y-3">
+    ${box('a-name', 'Full Name', svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+      `<input id="a-name" type="text" required autocomplete="name" placeholder="Enter full name" value="${esc(a.name||'')}" class="${inpCls}">`)}
+    ${box('a-phone', 'Mobile Number (10 digits)', svg('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>'),
+      `<input id="a-phone" type="tel" inputmode="numeric" required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number" value="${esc(a.phone||phoneFallback||'')}" class="${inpCls}">`)}
+    ${box('a-pin', 'Pincode', svg('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
+      `<input id="a-pin" type="tel" inputmode="numeric" required pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6-digit pincode" value="${esc(a.pincode||'')}" class="${inpCls}">`)}
+    <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+      ${box('a-city', 'City / District', svg('<path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/>'),
+        `<input id="a-city" type="text" required placeholder="City / District" value="${esc(a.city||'')}" class="${inpCls}">`)}
+      ${box('a-state', 'State', svg('<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'),
+        `<input id="a-state" type="text" required placeholder="State" value="${esc(a.state||'Tamil Nadu')}" class="${inpCls}">`)}
+    </div>
+    ${box('a-line', 'Door No, Building Name, Street & Area', svg('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'),
+      `<textarea id="a-line" required rows="2" placeholder="Door no, building, street & area..." class="${inpCls} resize-none">${esc(a.line||'')}</textarea>`, true)}
+  </div>`;
+}
+
