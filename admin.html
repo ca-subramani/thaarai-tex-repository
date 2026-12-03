@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="TT Admin">
   <link rel="manifest" href="admin-manifest.json">
   <title>Thaarai Tex — Executive Admin Studio</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script>
     (function(){
       try {
@@ -1195,14 +1196,17 @@ CREATE POLICY "Allow all for coupons" ON public.coupons FOR ALL USING (true) WIT
               <p class="text-xs text-slate-500 mt-1 truncate">Placed on ${createdAt.toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p>
             </div>
             
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
               ${cleanPhone ? `
                 <a href="https://wa.me/91${esc(cleanPhone)}?text=${whatsappText}" target="_blank" rel="noopener" class="rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 text-xs font-bold transition shadow-soft flex items-center gap-1.5">
                   ${SVG.whatsapp} <span>Notify</span>
                 </a>
               ` : ''}
-              <button type="button" onclick="window.print()" class="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-3.5 py-1.5 text-xs font-bold transition shadow-soft">
-                Print
+              <button type="button" onclick="printAdminInvoice('${esc(o.id)}')" class="rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 px-3.5 py-1.5 text-xs font-bold transition shadow-soft">
+                Print Invoice
+              </button>
+              <button type="button" onclick="downloadAdminInvoice('${esc(o.id)}')" class="rounded-full bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-1.5 text-xs font-bold transition shadow-soft">
+                Download Invoice
               </button>
             </div>
           </div>
@@ -1379,10 +1383,174 @@ CREATE POLICY "Allow all for coupons" ON public.coupons FOR ALL USING (true) WIT
           ord.order_status = newStatus;
           ord.tracking_id = trackingId;
         }
-        toast('Delivery & tracking updated ✓');
+        toast('Order updated ✓');
         renderOrderDetailPage(orderId);
       } catch(err) {
-        toast('Error updating: ' + err.message);
+        toast('Failed to update order: ' + err.message);
+      }
+    }
+
+    function buildAdminInvoiceHtml(o){
+      const a = parseAddress(o.address || o.shipping_address);
+      const shortNo = String(o.id).slice(0,8).toUpperCase();
+      const bName = (settings?.brand?.name || 'THAARAI TEX').toUpperCase();
+      const bTag = (settings?.brand?.tagline || 'PREMIUM SAREES').toUpperCase();
+      const customerName = a?.name || o.customer_name || o.name || 'Customer';
+      const phone = a?.phone || o.phone || o.mobile_number || '';
+      const addrLines = [a?.line || (typeof o.address === 'string' && !o.address.trim().startsWith('{') ? o.address : ''), [a?.city, a?.state].filter(Boolean).join(', '), a?.pincode ? 'Pincode: ' + a.pincode : '', 'India'].filter(Boolean).join('\n');
+      const items = o.items || [];
+      const subTotal = items.reduce((s, i) => s + Number(i.price || 0) * Number(i.quantity || 1), 0);
+      const disc = Number(o.discount || 0);
+      const grandTotal = Number(o.total ?? Math.max(0, subTotal - disc));
+      const createdAt = new Date(o.created_at);
+      const deliveryDate = new Date(createdAt.getTime() + 5 * 864e5);
+      const rowCount = Math.max(items.length, 4);
+      let rowsHtml = '';
+      for(let idx = 0; idx < rowCount; idx++){
+        const it = items[idx];
+        const sl = String(idx + 1).padStart(2, '0');
+        if(it){
+          const qty = Number(it.quantity || 1);
+          const unit = Number(it.price || 0);
+          rowsHtml += `<tr>
+            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#334155;font-weight:600;width:54px;">${sl}</td>
+            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-weight:600;">${esc(it.name || 'Saree')}</td>
+            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#334155;text-align:right;white-space:nowrap;">${fmt(unit)}</td>
+            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#334155;text-align:center;width:64px;">${String(qty).padStart(2,'0')}</td>
+            <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-weight:700;text-align:right;white-space:nowrap;">${fmt(unit * qty)}</td>
+          </tr>`;
+        } else {
+          rowsHtml += `<tr>
+            <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;color:#cbd5e1;">${sl}</td>
+            <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">&nbsp;</td>
+            <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">&nbsp;</td>
+            <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">&nbsp;</td>
+            <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">&nbsp;</td>
+          </tr>`;
+        }
+      }
+      const payLabel = (o.payment_method || 'COD').toUpperCase() === 'UPI' ? 'Online Payment (UPI)' : 'Cash on Delivery (COD)';
+      const stLabel = statusLabels[o.order_status || 'pending'] || o.order_status || 'Pending';
+      const supPhone = settings?.footer?.whatsapp || '';
+      return `
+      <div style="width:794px;min-height:1122px;background:#ffffff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#0f172a;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;">
+        <div style="position:relative;">
+          <svg viewBox="0 0 794 170" style="width:100%;height:170px;display:block;" preserveAspectRatio="none">
+            <path d="M0,0 L560,0 C445,85 335,148 0,145 Z" fill="#103742"/>
+            <path d="M582,0 C462,92 345,156 0,153" fill="none" stroke="#eab308" stroke-width="2.5"/>
+          </svg>
+          <div style="position:absolute;top:46px;left:48px;color:#ffffff;font-size:34px;font-weight:900;letter-spacing:0.06em;">INVOICE</div>
+          <div style="position:absolute;top:40px;right:48px;text-align:right;">
+            <div style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:2px solid #103742;border-radius:10px;margin-bottom:6px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#103742" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div style="font-size:18px;font-weight:900;letter-spacing:0.06em;color:#0f172a;line-height:1.15;">${esc(bName)}</div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:0.22em;color:#64748b;margin-top:3px;">${esc(bTag)}</div>
+          </div>
+        </div>
+        <div style="padding:18px 48px 24px 48px;flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:28px;">
+            <div style="max-width:58%;">
+              <div style="font-size:12px;color:#64748b;font-weight:600;margin-bottom:4px;">Invoice To:</div>
+              <div style="font-size:18px;font-weight:800;color:#0f172a;margin-bottom:8px;">${esc(customerName)}</div>
+              ${phone ? `<div style="font-size:12px;color:#334155;line-height:1.6;"><span style="display:inline-block;width:22px;font-weight:700;color:#64748b;">P :</span>+91 ${esc(phone)}</div>` : ''}
+              ${addrLines ? `<div style="font-size:12px;color:#334155;line-height:1.55;margin-top:2px;white-space:pre-line;"><span style="display:inline-block;width:22px;font-weight:700;color:#64748b;">A :</span>${esc(addrLines)}</div>` : ''}
+            </div>
+            <div style="text-align:left;min-width:210px;font-size:12px;color:#334155;line-height:1.9;">
+              <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#64748b;font-weight:600;">Invoice No :</span><b style="color:#0f172a;">#TT-${esc(shortNo)}</b></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#64748b;font-weight:600;">Date :</span><b style="color:#0f172a;">${createdAt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</b></div>
+              <div style="display:flex;justify-content:space-between;gap:12px;"><span style="color:#64748b;font-weight:600;">Delivery :</span><b style="color:#0f172a;">${deliveryDate.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</b></div>
+            </div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:28px;border:1px solid #e2e8f0;">
+            <thead>
+              <tr style="background:#103742;color:#ffffff;">
+                <th style="padding:11px 14px;text-align:left;font-weight:700;">SL</th>
+                <th style="padding:11px 14px;text-align:left;font-weight:700;">Item Description</th>
+                <th style="padding:11px 14px;text-align:right;font-weight:700;">Price</th>
+                <th style="padding:11px 14px;text-align:center;font-weight:700;">Qty.</th>
+                <th style="padding:11px 14px;text-align:right;font-weight:700;">Total</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:28px;margin-bottom:32px;">
+            <div style="max-width:52%;font-size:12px;color:#475569;line-height:1.7;">
+              <div style="font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">PAYMENT INFO</div>
+              <div><span style="color:#64748b;">Method :</span> <b style="color:#0f172a;">${esc(payLabel)}</b></div>
+              <div><span style="color:#64748b;">Order ID :</span> <b style="color:#0f172a;">#TT-${esc(shortNo)}</b></div>
+              <div><span style="color:#64748b;">Status :</span> <b style="color:#0f172a;">${esc(stLabel)}</b></div>
+              <div style="margin-top:18px;">
+                <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">Terms &amp; Conditions:</div>
+                <div style="font-size:11px;color:#64748b;line-height:1.55;">All handloom sarees are quality-checked prior to dispatch. For any assistance or order queries, please reach out on WhatsApp.</div>
+              </div>
+              <div style="margin-top:26px;">
+                <div style="font-family:Georgia,serif;font-style:italic;font-size:17px;color:#103742;margin-bottom:4px;">${esc(bName)}</div>
+                <div style="width:130px;border-top:1.5px solid #0f172a;padding-top:4px;font-weight:800;font-size:12px;color:#0f172a;">Signature</div>
+              </div>
+            </div>
+            <div style="min-width:230px;font-size:12px;">
+              <div style="display:flex;justify-content:space-between;padding:5px 12px;color:#475569;"><span>Sub Total :</span><b style="color:#0f172a;">${fmt(subTotal)}</b></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 12px;color:#047857;"><span>Discount :</span><b>−${fmt(disc)}</b></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 12px;color:#475569;margin-bottom:10px;"><span>Delivery :</span><b style="color:#047857;">FREE</b></div>
+              <div style="background:#103742;color:#ffffff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;">
+                <span>Total :</span>
+                <span>${fmt(grandTotal)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="position:relative;height:150px;">
+          <svg viewBox="0 0 794 150" style="width:100%;height:150px;display:block;" preserveAspectRatio="none">
+            <path d="M235,150 C360,65 480,15 794,25 L794,150 Z" fill="#103742"/>
+            <path d="M212,150 C342,58 468,6 794,16" fill="none" stroke="#eab308" stroke-width="2.5"/>
+          </svg>
+          <div style="position:absolute;bottom:26px;right:48px;text-align:right;color:#ffffff;font-size:12px;line-height:1.7;">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px;">Get in Touch</div>
+            <div>${esc(supPhone)}</div>
+            <div style="opacity:0.9;">thaaraitex.in</div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function printAdminInvoice(orderId){
+      const o = orders.find(x => String(x.id) === String(orderId));
+      if(!o) return;
+      const ifr = document.createElement('iframe');
+      ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+      document.body.appendChild(ifr);
+      const doc = ifr.contentWindow.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice #TT-${esc(String(o.id).slice(0,8).toUpperCase())}</title><style>@page{size:A4;margin:0}body{margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>${buildAdminInvoiceHtml(o)}</body></html>`);
+      doc.close();
+      ifr.contentWindow.focus();
+      setTimeout(() => {
+        ifr.contentWindow.print();
+        setTimeout(() => ifr.remove(), 1000);
+      }, 250);
+    }
+
+    async function downloadAdminInvoice(orderId){
+      const o = orders.find(x => String(x.id) === String(orderId));
+      if(!o) return;
+      if(typeof html2pdf === 'undefined'){ toast('PDF generator loading, please try again'); return; }
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;';
+      wrap.innerHTML = buildAdminInvoiceHtml(o);
+      document.body.appendChild(wrap);
+      try {
+        const shortNo = String(o.id).slice(0,8).toUpperCase();
+        await html2pdf().set({
+          margin: 0,
+          filename: `Thaarai-Tex-Invoice-${shortNo}.pdf`,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait' }
+        }).from(wrap.firstElementChild).save();
+        toast('Invoice downloaded ✓');
+      } finally {
+        wrap.remove();
       }
     }
 
