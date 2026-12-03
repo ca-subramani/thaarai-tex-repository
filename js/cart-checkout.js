@@ -64,6 +64,7 @@ async function checkout(){
   let sub = L.reduce((s,l) => s + l.p.price * l.qty, 0);
   let d = await couponDiscount(sub);
   let method = 'COD';
+  let paymentScreenshot = null;
   let utrNumber = '';
   let currentStep = 1; // 1: Products, 2: Address, 3: Payment, 4: Confirmation Check
   let tempChosenId = '';
@@ -659,7 +660,7 @@ async function checkout(){
                 <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
                 </span>
-                <span class="text-xs sm:text-sm font-extrabold text-slate-900 flex-1 min-w-0">Cash on Delivery (COD)</span>
+                <span class="text-sm sm:text-base font-extrabold text-slate-900 flex-1 min-w-0">Cash on Delivery (COD)</span>
               </label>
 
               <!-- UPI / Online Payment Option Card -->
@@ -668,7 +669,7 @@ async function checkout(){
                 <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/><path d="M10 9l3 2.5L10 14"/></svg>
                 </span>
-                <span class="text-xs sm:text-sm font-extrabold text-slate-900 flex-1 min-w-0 leading-snug">Online Payment (UPI / QR / GPay / PhonePe)</span>
+                <span class="text-sm sm:text-base font-extrabold text-slate-900 flex-1 min-w-0 leading-snug">Online Payment (UPI)</span>
                 <svg class="w-7 h-7 shrink-0" viewBox="0 0 36 38" fill="none" aria-label="BHIM UPI">
                   <polygon points="21,4 33,20 13,36" fill="#2E7D32"/>
                   <polygon points="15,2 26,18 6,35" fill="#F57C00"/>
@@ -692,10 +693,23 @@ async function checkout(){
                 </a>
               </div>
 
-              <div class="text-left pt-2">
-                <label class="block text-[11px] font-bold text-emerald-950 uppercase tracking-wider mb-1">UPI Transaction ID / UTR Number <span class="text-rose-600">*</span></label>
-                <input id="step-utr-input" maxlength="22" placeholder="e.g. 331234567890 (12 digits)" value="${esc(utrNumber)}" class="w-full border border-emerald-300 rounded-2xl p-3 text-xs outline-none focus:border-slate-900 bg-white font-bold text-slate-900">
-                <p class="text-[10px] text-emerald-800 mt-1">Please enter the 12-digit UPI reference number after making payment.</p>
+              <div class="text-left pt-2 space-y-2">
+                <input id="step-pay-ss-input" type="file" accept="image/*" class="hidden">
+                ${paymentScreenshot ? `
+                  <div class="flex items-center gap-3 bg-white border border-emerald-300 rounded-2xl p-2.5 shadow-2xs">
+                    <img src="${esc(paymentScreenshot.previewUrl)}" alt="Payment screenshot" class="w-12 h-12 rounded-xl object-cover border border-emerald-100 shrink-0">
+                    <div class="flex-1 min-w-0">
+                      <p class="text-xs font-bold text-slate-900 truncate">${esc(paymentScreenshot.name || 'Payment screenshot')}</p>
+                      <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">Screenshot attached ✓</p>
+                    </div>
+                    <button type="button" id="step-pay-ss-btn" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full transition shrink-0">Change</button>
+                  </div>
+                ` : `
+                  <button type="button" id="step-pay-ss-btn" class="w-full bg-white hover:bg-emerald-50 border-2 border-dashed border-emerald-400 text-emerald-900 font-extrabold py-3 px-4 rounded-2xl text-xs transition flex items-center justify-center gap-2 shadow-2xs active:scale-[0.99]">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><polyline stroke-linecap="round" stroke-linejoin="round" points="16 8 12 4 8 8"/><line stroke-linecap="round" stroke-linejoin="round" x1="12" y1="4" x2="12" y2="16"/></svg>
+                    <span>Upload Payment Screenshot</span>
+                  </button>
+                `}
               </div>
             </div>
 
@@ -770,19 +784,33 @@ async function checkout(){
         };
       });
 
+      const ssBtn = $('#step-pay-ss-btn');
+      const ssInput = $('#step-pay-ss-input');
+      if(ssBtn && ssInput){
+        ssBtn.onclick = () => ssInput.click();
+        ssInput.onchange = () => {
+          const f = ssInput.files && ssInput.files[0];
+          if(!f) return;
+          if(!f.type.startsWith('image/')) return toast('Please select an image file');
+          const reader = new FileReader();
+          reader.onload = ev => {
+            paymentScreenshot = { file: f, previewUrl: ev.target.result, name: f.name };
+            utrNumber = '';
+            toast('Screenshot uploaded ✓');
+            renderStepView(false);
+          };
+          reader.readAsDataURL(f);
+        };
+      }
+
       $('#btn-back-to-step3-bottom').onclick = () => {
-        if(method === 'UPI') utrNumber = $('#step-utr-input')?.value.trim() || utrNumber;
         history.back();
       };
 
       // Final Confirm Click
       $('#btn-final-confirm-order').onclick = async () => {
-        if(method === 'UPI'){
-          const val = $('#step-utr-input')?.value.trim() || '';
-          if(!/^[A-Za-z0-9]{8,22}$/.test(val)){
-            return toast('Please pay via UPI and enter the valid 8-22 character UTR / transaction number');
-          }
-          utrNumber = val;
+        if(method === 'UPI' && !paymentScreenshot){
+          return toast('Please upload your payment screenshot');
         }
         const b = $('#btn-final-confirm-order');
         b.disabled = true;
@@ -793,6 +821,33 @@ async function checkout(){
 
         try{
           if(!sb) throw new Error('Database connection missing');
+          let paymentRef = null;
+          if(method === 'UPI' && paymentScreenshot){
+            try {
+              const ext = (paymentScreenshot.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '') || 'jpg';
+              const path = `payments/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+              const { error: upErr } = await sb.storage.from('product-images').upload(path, paymentScreenshot.file, { contentType: paymentScreenshot.file.type || 'image/jpeg' });
+              if(!upErr){
+                paymentRef = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+              }
+            } catch(_){}
+            if(!paymentRef){
+              paymentRef = await new Promise(resolve => {
+                const im = new Image();
+                im.onload = () => {
+                  const maxW = 540;
+                  const scale = im.width > maxW ? (maxW / im.width) : 1;
+                  const c = document.createElement('canvas');
+                  c.width = Math.round(im.width * scale);
+                  c.height = Math.round(im.height * scale);
+                  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                  resolve(c.toDataURL('image/jpeg', 0.65));
+                };
+                im.onerror = () => resolve('Payment screenshot attached');
+                im.src = paymentScreenshot.previewUrl;
+              });
+            }
+          }
           const orderItems = isBuyNow 
             ? [{ id: buyNowItem.id, qty: buyNowItem.qty }] 
             : cart.map(i => ({ id: i.id, qty: i.qty }));
@@ -802,7 +857,7 @@ async function checkout(){
             p_address: addr,
             p_coupon: coupon || null,
             p_method: method,
-            p_ref: utrNumber || null
+            p_ref: paymentRef
           });
 
           if(error){
