@@ -663,11 +663,16 @@ async function addressesHtml(){
   const backTarget = a ? 'window._cancelAddrEdit()' : '#/account/hub';
   return `<div class="max-w-md mx-auto space-y-4 my-2">
     ${topbar('Shopping Address', backTarget)}
-    ${a?`<div class="bg-white rounded-3xl p-5 shadow-soft border border-gray-100 space-y-3"><b class="text-xs block text-gray-900 font-extrabold">${a.id?'Edit':'Add New'} Address</b>
-      ${input('a-name','Full name',`value="${esc(a.name||'')}"`)}${input('a-phone','Mobile number',`maxlength="10" value="${esc(a.phone||profile()?.phone||'')}"`)}${input('a-pin','Pincode',`maxlength="6" value="${esc(a.pincode||'')}"`)}
-      <div class="grid grid-cols-2 gap-2">${input('a-city','City',`value="${esc(a.city||'')}"`)}${input('a-state','State',`value="${esc(a.state||'Tamil Nadu')}"`)}</div>
-      <label class="block text-xs font-semibold text-gray-700">Door no, street, area<textarea id="a-line" rows="2" class="mt-1 w-full border border-gray-200 rounded-2xl p-2.5 text-xs outline-none">${esc(a.line||'')}</textarea></label>
-      <div class="flex gap-2 pt-2"><button id="acn" class="px-5 py-2.5 border rounded-full text-xs font-bold">Cancel</button><button id="asv" class="${btn} flex-1 !py-3">Save</button></div></div>`
+    ${a?`<div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-gray-100 space-y-4">
+      <div class="border-b border-slate-100 pb-3">
+        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${a.id?'Edit Delivery Address':'Add New Address'}</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">Enter your delivery details below</p>
+      </div>
+      ${addrFieldsHtml(a, profile()?.phone||'')}
+      <div class="flex items-center gap-3 pt-2">
+        <button id="acn" type="button" class="px-6 py-3.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-full text-xs font-bold text-slate-800 transition shrink-0">Cancel</button>
+        <button id="asv" type="button" class="${btn} flex-1 !py-3.5">Save Address</button>
+      </div></div>`
     :`<button id="addA" class="bg-white border-2 border-dashed border-gray-300 hover:border-slate-900 rounded-3xl w-full py-3.5 font-bold text-xs text-slate-900 transition shadow-soft">+ Add New Address</button>
     <div class="space-y-3">${L.map(x=>`<div class="bg-white rounded-3xl p-4 shadow-soft border border-gray-100 text-xs"><div class="flex items-center justify-between"><b class="text-gray-900">${esc(x.name)}</b>${x.def?'<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">DEFAULT</span>':''}</div>
       <p class="text-gray-500 mt-1">${esc(x.phone)}</p><p class="text-gray-700 mt-1 leading-relaxed">${esc(x.line)}, ${esc(x.city)}, ${esc(x.state)} - <b>${esc(x.pincode)}</b></p>
