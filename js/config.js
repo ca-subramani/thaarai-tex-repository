@@ -378,9 +378,46 @@ function addrFieldsHtml(a = {}, phoneFallback = ''){
   </div>`;
 }
 
+function makeInvoiceWave(w, h, isBottom){
+  const c = document.createElement('canvas');
+  c.width = w * 2;
+  c.height = h * 2;
+  const ctx = c.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.fillStyle = '#103742';
+  ctx.strokeStyle = '#eab308';
+  ctx.lineWidth = 2.5;
+  if(!isBottom){
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(560, 0);
+    ctx.bezierCurveTo(445, 85, 335, 148, 0, 145);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(582, 0);
+    ctx.bezierCurveTo(462, 92, 345, 156, 0, 153);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(235, 150);
+    ctx.bezierCurveTo(360, 65, 480, 15, 794, 25);
+    ctx.lineTo(794, 150);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(212, 150);
+    ctx.bezierCurveTo(342, 58, 468, 6, 794, 16);
+    ctx.stroke();
+  }
+  return c.toDataURL('image/png');
+}
+
 function buildInvoiceHtml(inv){
   const bName = (inv.brandName || SET?.brand?.name || 'THAARAI TEX').toUpperCase();
   const bTag = (inv.brandTag || SET?.brand?.tagline || 'PREMIUM SAREES').toUpperCase();
+  const topWaveUrl = makeInvoiceWave(794, 170, false);
+  const botWaveUrl = makeInvoiceWave(794, 150, true);
   const items = inv.items || [];
   const subTotal = items.reduce((s, i) => s + Number(i.price || 0) * Number(i.quantity || 1), 0);
   const disc = Number(inv.discount || 0);
@@ -411,27 +448,21 @@ function buildInvoiceHtml(inv){
     }
   }
   return `
-  <div style="width:794px;min-height:1122px;background:#ffffff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#0f172a;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;">
+  <div style="width:794px;height:1122px;background:#ffffff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#0f172a;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;">
     <!-- Top Wave Header -->
-    <div style="position:relative;">
-      <svg viewBox="0 0 794 170" style="width:100%;height:170px;display:block;" preserveAspectRatio="none">
-        <path d="M0,0 L560,0 C445,85 335,148 0,145 Z" fill="#103742"/>
-        <path d="M582,0 C462,92 345,156 0,153" fill="none" stroke="#eab308" stroke-width="2.5"/>
-      </svg>
+    <div style="position:relative;width:794px;height:170px;flex-shrink:0;">
+      <img src="${topWaveUrl}" alt="" style="width:794px;height:170px;display:block;"/>
       <div style="position:absolute;top:46px;left:48px;color:#ffffff;font-size:34px;font-weight:900;letter-spacing:0.06em;">INVOICE</div>
-      <div style="position:absolute;top:40px;right:48px;text-align:right;">
-        <div style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:2px solid #103742;border-radius:10px;margin-bottom:6px;">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#103742" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
-        </div>
+      <div style="position:absolute;top:44px;right:48px;text-align:right;">
         <div style="font-size:18px;font-weight:900;letter-spacing:0.06em;color:#0f172a;line-height:1.15;">${esc(bName)}</div>
-        <div style="font-size:10px;font-weight:700;letter-spacing:0.22em;color:#64748b;margin-top:3px;">${esc(bTag)}</div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.22em;color:#64748b;margin-top:4px;">${esc(bTag)}</div>
       </div>
     </div>
 
     <!-- Body Content -->
-    <div style="padding:18px 48px 24px 48px;flex:1;">
+    <div style="padding:14px 48px 16px 48px;flex:1;">
       <!-- Invoice To & Meta -->
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:28px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:24px;">
         <div style="max-width:58%;">
           <div style="font-size:12px;color:#64748b;font-weight:600;margin-bottom:4px;">Invoice To:</div>
           <div style="font-size:18px;font-weight:800;color:#0f172a;margin-bottom:8px;">${esc(inv.customerName || 'Customer')}</div>
@@ -447,7 +478,7 @@ function buildInvoiceHtml(inv){
       </div>
 
       <!-- Items Table -->
-      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:28px;border:1px solid #e2e8f0;">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:24px;border:1px solid #e2e8f0;">
         <thead>
           <tr style="background:#103742;color:#ffffff;">
             <th style="padding:11px 14px;text-align:left;font-weight:700;">SL</th>
@@ -461,17 +492,17 @@ function buildInvoiceHtml(inv){
       </table>
 
       <!-- Payment Info & Totals -->
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:28px;margin-bottom:32px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:28px;margin-bottom:20px;">
         <div style="max-width:52%;font-size:12px;color:#475569;line-height:1.7;">
           <div style="font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">PAYMENT INFO</div>
           <div><span style="color:#64748b;">Method :</span> <b style="color:#0f172a;">${esc(inv.paymentMethod || 'Cash on Delivery')}</b></div>
           <div><span style="color:#64748b;">Order ID :</span> <b style="color:#0f172a;">#TT-${esc(inv.shortNo || '')}</b></div>
           <div><span style="color:#64748b;">Status :</span> <b style="color:#0f172a;">${esc(inv.statusLabel || 'Placed')}</b></div>
-          <div style="margin-top:18px;">
+          <div style="margin-top:16px;">
             <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">Terms &amp; Conditions:</div>
             <div style="font-size:11px;color:#64748b;line-height:1.55;">All handloom sarees are quality-checked prior to dispatch. For any assistance or order queries, please reach out on WhatsApp.</div>
           </div>
-          <div style="margin-top:26px;">
+          <div style="margin-top:22px;">
             <div style="font-family:Georgia,serif;font-style:italic;font-size:17px;color:#103742;margin-bottom:4px;">${esc(bName)}</div>
             <div style="width:130px;border-top:1.5px solid #0f172a;padding-top:4px;font-weight:800;font-size:12px;color:#0f172a;">Signature</div>
           </div>
@@ -490,11 +521,8 @@ function buildInvoiceHtml(inv){
     </div>
 
     <!-- Bottom Wave Footer -->
-    <div style="position:relative;height:150px;">
-      <svg viewBox="0 0 794 150" style="width:100%;height:150px;display:block;" preserveAspectRatio="none">
-        <path d="M235,150 C360,65 480,15 794,25 L794,150 Z" fill="#103742"/>
-        <path d="M212,150 C342,58 468,6 794,16" fill="none" stroke="#eab308" stroke-width="2.5"/>
-      </svg>
+    <div style="position:relative;width:794px;height:150px;flex-shrink:0;">
+      <img src="${botWaveUrl}" alt="" style="width:794px;height:150px;display:block;"/>
       <div style="position:absolute;bottom:26px;right:48px;text-align:right;color:#ffffff;font-size:12px;line-height:1.7;">
         <div style="font-weight:700;font-size:13px;margin-bottom:4px;">Get in Touch</div>
         <div>${esc(inv.supportPhone || WHATSAPP || '')}</div>
@@ -510,7 +538,7 @@ async function downloadInvoicePdf(inv){
     return;
   }
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;';
+  wrap.style.cssText = 'position:absolute;left:0;top:0;width:794px;height:1122px;background:#fff;z-index:-9999;pointer-events:none;overflow:hidden;';
   wrap.innerHTML = buildInvoiceHtml(inv);
   document.body.appendChild(wrap);
   try {
@@ -519,8 +547,8 @@ async function downloadInvoicePdf(inv){
       margin: 0,
       filename,
       image: { type: 'jpeg', quality: 0.96 },
-      html2canvas: { scale: 2, useCORS: true, logging: false },
-      jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait' }
+      html2canvas: { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: 794, windowHeight: 1122 },
+      jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait', hotfixes: ['px_scaling'] }
     }).from(wrap.firstElementChild).save();
     toast('Invoice downloaded ✓');
   } finally {
