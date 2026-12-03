@@ -700,23 +700,17 @@ async function checkout(){
             </div>
 
             </div>
-          </div>
 
-          <!-- Card 2: Apply Discount Coupon -->
-          <div class="bg-white border border-gray-100 rounded-3xl p-5 sm:p-6 shadow-soft space-y-2.5">
-            <label for="step-cp" class="block text-xs font-extrabold text-slate-900 uppercase tracking-wider">Apply Discount Coupon</label>
+          <!-- Card 2: Amount Details (with Coupon Box inside) -->
+          <div class="bg-white border border-gray-100 rounded-3xl p-5 sm:p-6 shadow-soft space-y-4">
+            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Amount Details</h3>
             <div class="flex gap-2">
               <div class="flex items-center gap-2.5 border border-slate-200 bg-slate-50/50 rounded-2xl px-3.5 py-2.5 flex-1 focus-within:bg-white focus-within:border-slate-900 focus-within:ring-1 focus-within:ring-slate-900 transition">
                 <svg class="w-4 h-4 text-slate-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M9 12h.01"/><path d="M15 12h.01"/><path d="m10 15 4-6"/></svg>
-                <input id="step-cp" value="${esc(coupon)}" placeholder="Enter coupon code" class="w-full bg-transparent uppercase text-xs font-bold text-slate-900 placeholder-slate-400 outline-none">
+                <input id="step-cp" value="${esc(coupon)}" placeholder="Enter coupon code" class="w-full bg-transparent uppercase text-xs font-bold text-slate-900 placeholder:normal-case placeholder:font-medium placeholder:text-slate-400 outline-none">
               </div>
               <button type="button" id="step-cpb" class="bg-slate-900 hover:bg-slate-800 text-white px-5 rounded-2xl font-bold text-xs transition shadow-sm shrink-0">Apply</button>
             </div>
-          </div>
-
-          <!-- Card 3: Amount Details -->
-          <div class="bg-white border border-gray-100 rounded-3xl p-5 sm:p-6 shadow-soft space-y-3">
-            <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Amount Details</h3>
             <div class="bg-slate-50 rounded-2xl px-4 py-3.5 space-y-2 border border-slate-200/80">
               <div class="flex items-center justify-between text-xs text-slate-600">
                 <span>Items Subtotal</span>
