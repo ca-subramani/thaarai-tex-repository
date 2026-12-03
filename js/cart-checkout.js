@@ -835,15 +835,15 @@ async function checkout(){
           const compressed = await new Promise(resolve => {
             const im = new Image();
             im.onload = () => {
-              const maxSide = 900;
+              const maxSide = 1200;
               const scale = Math.min(1, maxSide / Math.max(im.width || 1, im.height || 1));
               const c = document.createElement('canvas');
               c.width = Math.max(1, Math.round(im.width * scale));
               c.height = Math.max(1, Math.round(im.height * scale));
               c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
               URL.revokeObjectURL(objUrl);
-              const dataUrl = c.toDataURL('image/jpeg', 0.72);
-              c.toBlob(blob => resolve({ blob, dataUrl }), 'image/jpeg', 0.72);
+              const dataUrl = c.toDataURL('image/jpeg', 0.80);
+              c.toBlob(blob => resolve({ blob, dataUrl }), 'image/jpeg', 0.80);
             };
             im.onerror = () => {
               URL.revokeObjectURL(objUrl);
