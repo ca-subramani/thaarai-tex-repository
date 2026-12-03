@@ -91,8 +91,8 @@ async function checkout(){
     const steps = [
       { num: 1, label: 'Products' },
       { num: 2, label: 'Address' },
-      { num: 3, label: 'Payment' },
-      { num: 4, label: 'Confirm' }
+      { num: 3, label: 'Details' },
+      { num: 4, label: 'Payment' }
     ];
     const segColor = idx => activeStep > idx + 1 ? 'bg-emerald-600' : (activeStep === idx + 1 ? 'bg-slate-900' : 'bg-slate-200');
     const tickSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
@@ -481,7 +481,7 @@ async function checkout(){
                 <span>Back</span>
               </button>
               <button type="submit" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 px-5 rounded-full text-xs shadow-soft transition flex items-center justify-center gap-2 active:scale-[0.99]">
-                <span>Proceed to Payment</span>
+                <span>Proceed to Details</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </button>
             </div>
@@ -541,15 +541,106 @@ async function checkout(){
     }
 
     // ==========================================
-    // STEP 3: PAYMENT DETAILS (RESPONSIVE ALIGNMENT FIX FOR MOBILE)
+    // STEP 3: ORDER DETAILS REVIEW (WITH EDIT ICONS)
     // ==========================================
     if(currentStep === 3){
-      const totalPayable = sub - d;
-      const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${totalPayable}&cu=INR&tn=${encodeURIComponent((SET.brand?.name||'Thaarai Tex')+' order')}`;
+      const editBtnCls = 'w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white flex items-center justify-center transition active:scale-95';
+      const editIconSvg = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
 
       app.innerHTML = `
         <div class="max-w-2xl mx-auto space-y-5 animate-fadeIn">
           ${renderStepperHeader(3)}
+          <div class="bg-white border border-gray-100 rounded-3xl p-5 sm:p-7 shadow-soft space-y-5">
+            <div class="border-b border-slate-100 pb-3.5">
+              <h2 class="font-extrabold text-base sm:text-lg text-slate-900 leading-tight">Order Details</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Review your items and delivery address</p>
+            </div>
+
+            <!-- 1. Ordered Products Breakdown -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Ordered Items (${L.length})</h3>
+                <button type="button" id="review-edit-items" aria-label="Edit items" class="${editBtnCls}">${editIconSvg}</button>
+              </div>
+              <div class="space-y-2.5 bg-slate-50 rounded-2xl p-3.5 border border-gray-100">
+                ${L.map(l => `
+                  <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-xl border border-gray-100 shadow-2xs">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img src="${img(l.p)}" alt="" class="w-12 h-14 object-cover rounded-lg bg-gray-50 border border-gray-200 shrink-0">
+                      <div class="min-w-0">
+                        <p class="font-bold text-xs text-slate-900 truncate">${esc(l.p.name)}</p>
+                        <p class="text-[11px] text-gray-500 mt-0.5 font-medium">${inr(l.p.price)} × <b>${l.qty}</b></p>
+                      </div>
+                    </div>
+                    <span class="font-black text-xs sm:text-sm text-slate-900 shrink-0">${inr(l.p.price * l.qty)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 2. Delivery Address Verification -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">Delivery Address</h3>
+                <button type="button" id="review-edit-address" aria-label="Edit address" class="${editBtnCls}">${editIconSvg}</button>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 border border-gray-100 text-xs space-y-1 leading-relaxed">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-black text-sm text-slate-900">${esc(addr.name)}</span>
+                  <span class="bg-white border border-gray-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-slate-700">+91 ${esc(addr.phone)}</span>
+                </div>
+                <p class="text-slate-700 font-medium mt-1">${esc(addr.line)}</p>
+                <p class="text-slate-600 font-medium">${esc(addr.city)}, ${esc(addr.state)} - <span class="font-bold text-slate-900 font-mono">${esc(addr.pincode)}</span></p>
+              </div>
+            </div>
+
+            <!-- 3. Items Summary -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-gray-100 text-xs space-y-2">
+              <div class="flex justify-between text-gray-600"><span>Items Total (${L.reduce((s,i)=>s+i.qty,0)} sarees)</span><span class="font-bold text-slate-900">${inr(sub)}</span></div>
+              <div class="flex justify-between text-gray-600"><span>Delivery Charges</span><span class="text-emerald-700 font-bold">FREE</span></div>
+              <div class="flex justify-between font-black text-sm sm:text-base border-t border-gray-200 pt-2 text-slate-900">
+                <span>Subtotal</span>
+                <span>${inr(sub)}</span>
+              </div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="pt-2 flex items-center gap-3">
+              <button type="button" id="btn-back-to-step2-bottom" class="py-3.5 px-5 sm:px-6 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5 shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>Back</span>
+              </button>
+              <button type="button" id="btn-to-step4" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 px-5 rounded-full text-xs shadow-soft transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                <span>Proceed to Payment</span>
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      $('#btn-back-to-step2-bottom').onclick = () => { history.back(); };
+      $('#review-edit-items').onclick = () => { currentStep = 1; pushCheckoutState(1, false); renderStepView(); };
+      $('#review-edit-address').onclick = () => { currentStep = 2; pushCheckoutState(2, false); renderStepView(); };
+      $('#btn-to-step4').onclick = () => {
+        currentStep = 4;
+        pushCheckoutState(4, false);
+        renderStepView();
+      };
+
+      return;
+    }
+
+    // ==========================================
+    // STEP 4: PAYMENT DETAILS & PLACE ORDER
+    // ==========================================
+    if(currentStep === 4){
+      const totalPayable = sub - d;
+      const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${totalPayable}&cu=INR&tn=${encodeURIComponent((SET.brand?.name||'Thaarai Tex')+' order')}`;
+
+      app.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-5 animate-fadeIn pb-10">
+          ${renderStepperHeader(4)}
           <div class="bg-white border border-gray-100 rounded-3xl p-5 sm:p-7 shadow-soft space-y-4">
             <div class="flex items-start gap-3 border-b border-slate-100 pb-3.5">
               <span class="w-9 h-9 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0 mt-0.5">
@@ -639,14 +730,13 @@ async function checkout(){
             </div>
 
             <div class="pt-2 flex items-center gap-3">
-              <button type="button" id="btn-back-to-step2-bottom" class="py-3.5 px-5 sm:px-6 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5 shrink-0">
+              <button type="button" id="btn-back-to-step3-bottom" class="py-3.5 px-5 sm:px-6 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5 shrink-0">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 <span>Back</span>
               </button>
-              <button type="button" id="btn-to-step4" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-black py-3.5 px-5 rounded-full text-xs shadow-soft transition flex items-center justify-center gap-2 active:scale-[0.99]">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></svg>
-                <span>Proceed to Confirmation</span>
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              <button id="btn-final-confirm-order" type="button" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 px-5 rounded-full text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                <span>Place Order · ${inr(totalPayable)}</span>
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
               </button>
             </div>
           </div>
@@ -675,14 +765,13 @@ async function checkout(){
         };
       });
 
-      const goBackStep2 = () => {
+      $('#btn-back-to-step3-bottom').onclick = () => {
         if(method === 'UPI') utrNumber = $('#step-utr-input')?.value.trim() || utrNumber;
         history.back();
       };
 
-      $('#btn-back-to-step2-bottom').onclick = goBackStep2;
-
-      $('#btn-to-step4').onclick = () => {
+      // Final Confirm Click
+      $('#btn-final-confirm-order').onclick = async () => {
         if(method === 'UPI'){
           const val = $('#step-utr-input')?.value.trim() || '';
           if(!/^[A-Za-z0-9]{8,22}$/.test(val)){
@@ -690,144 +779,6 @@ async function checkout(){
           }
           utrNumber = val;
         }
-        currentStep = 4;
-        pushCheckoutState(4, false);
-        renderStepView();
-      };
-
-      return;
-    }
-
-    // ==========================================
-    // STEP 4: CONFIRMATION CHECK (SEPARATE DEDICATED PAGE VIEW WITH BACK BUTTON)
-    // ==========================================
-    if(currentStep === 4){
-      const totalPayable = sub - d;
-
-      app.innerHTML = `
-        <div class="max-w-3xl mx-auto space-y-6 animate-fadeIn pb-12">
-          
-          <!-- Back navigation & Stepper Header -->
-          <div class="flex items-center justify-between px-1">
-            <button type="button" id="btn-back-to-step3" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-100 text-slate-800 font-bold text-xs shadow-soft transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
-              <span>Back to Payment</span>
-            </button>
-            <span class="text-xs font-black text-slate-500 uppercase tracking-widest">Step 4 of 4</span>
-          </div>
-
-          ${renderStepperHeader(4)}
-
-          <!-- Order Confirmation Review Card -->
-          <div class="bg-white border border-gray-100 rounded-3xl p-5 sm:p-8 shadow-soft space-y-6">
-            <div class="border-b pb-4">
-              <div class="inline-block bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-2">Final Review</div>
-              <h1 class="text-xl sm:text-2xl font-black text-slate-900">Order Confirmation Check</h1>
-              <p class="text-xs text-gray-500 mt-1">Please inspect all order details thoroughly before placing your order.</p>
-            </div>
-
-            <!-- 1. Ordered Products Breakdown -->
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">1. Ordered Items (${L.length})</h3>
-                <button type="button" id="review-edit-items" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">Edit Items</button>
-              </div>
-              <div class="space-y-2.5 bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-gray-100">
-                ${L.map(l => `
-                  <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-xl border border-gray-100 shadow-2xs">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <img src="${img(l.p)}" alt="" class="w-12 h-14 object-cover rounded-lg bg-gray-50 border border-gray-200 shrink-0">
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                          <p class="font-bold text-xs text-slate-900 truncate">${esc(l.p.name)}</p>
-                        </div>
-                        <p class="text-[11px] text-gray-500 mt-0.5 font-medium">${inr(l.p.price)} × <b>${l.qty}</b></p>
-                      </div>
-                    </div>
-                    <span class="font-black text-xs sm:text-sm text-slate-900 shrink-0">${inr(l.p.price * l.qty)}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- 2. Delivery Address Verification -->
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">2. Delivery Address</h3>
-                <button type="button" id="review-edit-address" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">Change Address</button>
-              </div>
-              <div class="bg-slate-50 rounded-2xl p-4 border border-gray-100 text-xs space-y-1 leading-relaxed">
-                <div class="flex items-center gap-2">
-                  <span class="font-black text-sm text-slate-900">${esc(addr.name)}</span>
-                  <span class="bg-white border border-gray-200 px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-700">📞 ${esc(addr.phone)}</span>
-                </div>
-                <p class="text-slate-700 font-medium mt-1">${esc(addr.line)}</p>
-                <p class="text-slate-600 font-medium">${esc(addr.city)}, ${esc(addr.state)} - <span class="font-bold text-slate-900 font-mono">${esc(addr.pincode)}</span></p>
-              </div>
-            </div>
-
-            <!-- 3. Payment Method Verification -->
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">3. Payment Details</h3>
-                <button type="button" id="review-edit-payment" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline">Change Payment</button>
-              </div>
-              <div class="bg-slate-50 rounded-2xl p-4 border border-gray-100 text-xs space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="font-bold text-gray-500">Method</span>
-                  <span class="font-black text-slate-900 flex items-center gap-1.5">
-                    ${method === 'UPI' ? `${ICONS.upi} Online UPI / QR` : `${ICONS.cash} Cash on Delivery`}
-                  </span>
-                </div>
-                ${method === 'UPI' ? `
-                  <div class="flex items-center justify-between border-t border-gray-200 pt-2">
-                    <span class="font-bold text-gray-500">UPI Ref / UTR</span>
-                    <span class="font-mono font-black text-slate-900 bg-white border border-gray-200 px-2 py-0.5 rounded select-all">${esc(utrNumber)}</span>
-                  </div>
-                ` : `
-                  <div class="flex items-center justify-between border-t border-gray-200 pt-2">
-                    <span class="font-bold text-gray-500">Payment Status</span>
-                    <span class="text-amber-800 font-bold bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full text-[10px]">Pay Cash on Arrival</span>
-                  </div>
-                `}
-              </div>
-            </div>
-
-            <!-- 4. Price & Bill Summary -->
-            <div class="space-y-3">
-              <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">4. Price Summary</h3>
-              <div class="bg-slate-50 rounded-2xl p-4 border border-gray-100 text-xs space-y-2">
-                <div class="flex justify-between text-gray-600"><span>Items Total (${L.reduce((s,i)=>s+i.qty,0)} sarees)</span><span class="font-bold text-slate-900">${inr(sub)}</span></div>
-                <div class="flex justify-between text-emerald-700 font-bold"><span>Discount ${coupon ? `(${coupon})` : ''}</span><span>−${inr(d)}</span></div>
-                <div class="flex justify-between text-gray-600"><span>Shipping / Delivery</span><span class="text-emerald-700 font-bold">FREE DELIVERY</span></div>
-                <div class="flex justify-between font-black text-base border-t border-gray-200 pt-2.5 text-slate-900">
-                  <span>${method === 'UPI' ? 'Total Amount Paid' : 'Amount to Pay on Delivery'}</span>
-                  <span class="text-emerald-700 font-black text-lg">${inr(totalPayable)}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Final Confirm Button -->
-            <div class="pt-4 border-t space-y-3">
-              <button id="btn-final-confirm-order" type="button" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-4 rounded-full text-sm sm:text-base tracking-wide shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2">
-                <span>Confirm & Place Order · ${inr(totalPayable)}</span>
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-              </button>
-              <p class="text-[11px] text-center text-gray-400">By confirming, you agree to place this order with Thaarai Tex.</p>
-            </div>
-
-          </div>
-        </div>
-      `;
-
-      // Back navigation & Edit links
-      $('#btn-back-to-step3').onclick = () => { history.back(); };
-      $('#review-edit-items').onclick = () => { currentStep = 1; pushCheckoutState(1, false); renderStepView(); };
-      $('#review-edit-address').onclick = () => { currentStep = 2; pushCheckoutState(2, false); renderStepView(); };
-      $('#review-edit-payment').onclick = () => { currentStep = 3; pushCheckoutState(3, false); renderStepView(); };
-
-      // Final Confirm Click
-      $('#btn-final-confirm-order').onclick = async () => {
         const b = $('#btn-final-confirm-order');
         b.disabled = true;
         b.innerHTML = `
