@@ -155,7 +155,13 @@ async function checkout(){
     } catch(e){}
   }
 
-  function renderStepView(){
+  let _checkoutLoaderTimer = null;
+  function renderStepView(showLoader = true){
+    if(showLoader){
+      showNeonLoader();
+      clearTimeout(_checkoutLoaderTimer);
+      _checkoutLoaderTimer = setTimeout(() => hideNeonLoader(), 220);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     // ==========================================
@@ -240,7 +246,7 @@ async function checkout(){
         coupon = $('#step-cp').value.trim().toUpperCase();
         await recalculateTotals();
         toast(coupon ? (d ? 'Coupon applied ✓' : 'Coupon not valid or minimum not met') : 'Coupon removed');
-        renderStepView();
+        renderStepView(false);
       };
 
       $('#btn-to-step2').onclick = () => {
@@ -324,12 +330,12 @@ async function checkout(){
 
   window._closeSavedAddr = () => {
     showingSavedAddressPage = false;
-    renderStepView();
+    renderStepView(false);
   };
 
   window._selectSavedAddr = (id) => {
     tempChosenId = String(id);
-    renderStepView();
+    renderStepView(false);
   };
 
   window._confirmSavedAddr = () => {
@@ -347,13 +353,13 @@ async function checkout(){
     }
     showingSavedAddressPage = false;
     toast('Address selected & autofilled ✓');
-    renderStepView();
+    renderStepView(false);
   };
 
   $('#btn-back-from-saved-list').onclick = window._closeSavedAddr;
   $('#btn-open-create-addr').onclick = () => {
     showingSavedAddressPage = 'new';
-    renderStepView();
+    renderStepView(false);
   };
 
   return;
@@ -429,7 +435,7 @@ async function checkout(){
           } catch(err){}
           toast('Address saved & selected ✓');
           showingSavedAddressPage = false;
-          renderStepView();
+          renderStepView(false);
         };
 
         return;
@@ -589,10 +595,15 @@ async function checkout(){
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/><path d="M10 9l3 2.5L10 14"/></svg>
                 </span>
                 <span class="text-xs sm:text-sm font-extrabold text-slate-900 flex-1 min-w-0 leading-snug">Online Payment (UPI / QR / GPay / PhonePe)</span>
-                <div class="flex flex-col items-end gap-1 shrink-0 select-none">
-                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 leading-none">G Pay</span>
-                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 leading-none">PhonePe</span>
-                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 leading-none">Paytm</span>
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 shrink-0 select-none">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                    <path d="M13.2 3L7 21h3.2l6.2-18h-3.2z" fill="#097939"/>
+                    <path d="M16.5 3L10.3 21h3.2L19.7 3h-3.2z" fill="#ED752E"/>
+                  </svg>
+                  <div class="leading-none">
+                    <span class="block text-[9px] font-black tracking-tight text-slate-900">BHIM</span>
+                    <span class="block text-[8px] font-extrabold tracking-widest text-slate-500">UPI</span>
+                  </div>
                 </div>
               </label>
             </div>
@@ -655,7 +666,7 @@ async function checkout(){
       document.querySelectorAll('input[name=step-pm]').forEach(r => {
         r.onchange = () => {
           method = r.value;
-          renderStepView();
+          renderStepView(false);
         };
       });
 
@@ -911,7 +922,7 @@ async function checkout(){
         buyNowItem.qty = next;
         L[0].qty = next;
         await recalculateTotals();
-        renderStepView();
+        renderStepView(false);
       } else {
         const itm = cart.find(x => x.id === id);
         if(!itm) return;
@@ -932,7 +943,7 @@ async function checkout(){
             L = await cartLines();
             if(!L.length){ location.hash = '#/cart'; return; }
             await recalculateTotals();
-            renderStepView();
+            renderStepView(false);
           }
           return;
         }
@@ -941,12 +952,12 @@ async function checkout(){
         line.qty = next;
         saveCart();
         await recalculateTotals();
-        renderStepView();
+        renderStepView(false);
       }
     }
   };
 
-  renderStepView();
+  renderStepView(false);
 }
 
 let confirmArmed = false;
