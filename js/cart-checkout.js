@@ -66,6 +66,8 @@ async function checkout(){
   let method = 'COD';
   let paymentScreenshot = null;
   let isUploadingScreenshot = false;
+  let uploadProgressPct = 0;
+  let uploadSizeLabel = '';
   let utrNumber = '';
   let currentStep = 1; // 1: Products, 2: Address, 3: Payment, 4: Confirmation Check
   let tempChosenId = '';
@@ -697,16 +699,24 @@ async function checkout(){
               <div class="text-left pt-2 space-y-2">
                 <input id="step-pay-ss-input" type="file" accept="image/*" class="hidden">
                 ${isUploadingScreenshot ? `
-                  <div class="w-full bg-white border-2 border-dashed border-emerald-400 text-emerald-900 font-bold py-3.5 px-4 rounded-2xl text-xs flex items-center justify-center gap-2.5 shadow-2xs">
-                    <svg class="w-4 h-4 animate-spin text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                    <span>Uploading payment screenshot…</span>
+                  <div class="w-full bg-white border-2 border-dashed border-emerald-400 text-emerald-900 rounded-2xl p-3.5 space-y-2 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                      <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4 animate-spin text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                        <span>Uploading…</span>
+                      </span>
+                      <span class="text-[11px] font-extrabold text-emerald-700"><span id="ss-upload-pct">${uploadProgressPct}%</span> · ${esc(uploadSizeLabel)}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-emerald-100 rounded-full overflow-hidden">
+                      <div id="ss-upload-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-150" style="width:${uploadProgressPct}%"></div>
+                    </div>
                   </div>
                 ` : (paymentScreenshot ? `
                   <div class="flex items-center gap-3 bg-white border border-emerald-300 rounded-2xl p-2.5 shadow-2xs">
                     <img src="${esc(paymentScreenshot.previewUrl)}" alt="Payment screenshot" class="w-12 h-12 rounded-xl object-cover border border-emerald-100 shrink-0">
                     <div class="flex-1 min-w-0">
                       <p class="text-xs font-bold text-slate-900 truncate">${esc(paymentScreenshot.name || 'Payment screenshot')}</p>
-                      <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">Screenshot uploaded ✓</p>
+                      <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">Screenshot uploaded ✓ ${paymentScreenshot.sizeLabel ? '· ' + esc(paymentScreenshot.sizeLabel) : ''}</p>
                     </div>
                     <button type="button" id="step-pay-ss-btn" class="text-[11px] font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full transition shrink-0">Change</button>
                   </div>
@@ -798,10 +808,26 @@ async function checkout(){
           const f = ssInput.files && ssInput.files[0];
           if(!f) return;
           if(!f.type.startsWith('image/')) return toast('Please select an image file');
+          uploadSizeLabel = (f.size / (1024 * 1024)).toFixed(2) + ' MB';
+          uploadProgressPct = 10;
           isUploadingScreenshot = true;
           renderStepView(false);
+
+          const setPct = pct => {
+            uploadProgressPct = pct;
+            const pEl = $('#ss-upload-pct');
+            const bEl = $('#ss-upload-bar');
+            if(pEl) pEl.textContent = pct + '%';
+            if(bEl) bEl.style.width = pct + '%';
+          };
+
+          const progTimer = setInterval(() => {
+            if(uploadProgressPct < 88) setPct(Math.min(88, uploadProgressPct + 12));
+          }, 120);
+
           const reader = new FileReader();
           reader.onload = async ev => {
+            setPct(55);
             const previewUrl = ev.target.result;
             let uploadedRef = null;
             if(sb){
@@ -830,10 +856,14 @@ async function checkout(){
                 im.src = previewUrl;
               });
             }
-            paymentScreenshot = { file: f, previewUrl, name: f.name, uploadedRef };
-            isUploadingScreenshot = false;
-            toast('Screenshot uploaded ✓');
-            renderStepView(false);
+            clearInterval(progTimer);
+            setPct(100);
+            paymentScreenshot = { file: f, previewUrl, name: f.name, sizeLabel: uploadSizeLabel, uploadedRef };
+            setTimeout(() => {
+              isUploadingScreenshot = false;
+              toast('Screenshot uploaded ✓');
+              renderStepView(false);
+            }, 180);
           };
           reader.readAsDataURL(f);
         };
@@ -873,7 +903,7 @@ async function checkout(){
             p_ref: paymentRef
           });
 
-          if(error && method === 'UPI' && /utr/i.test(error.message || '')){
+          if(error && method === 'UPI' && /utr|upi|transaction|ref/i.test(error.message || '')){
             const fallbackRef = ('SS' + Date.now().toString(36).toUpperCase()).slice(0, 12);
             const retry = await sb.rpc('place_order_guest', {
               p_items: orderItems,
