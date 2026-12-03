@@ -1390,11 +1390,48 @@ CREATE POLICY "Allow all for coupons" ON public.coupons FOR ALL USING (true) WIT
       }
     }
 
+    function makeAdminInvoiceWave(w, h, isBottom){
+      const c = document.createElement('canvas');
+      c.width = w * 2;
+      c.height = h * 2;
+      const ctx = c.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.fillStyle = '#103742';
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 2.5;
+      if(!isBottom){
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(560, 0);
+        ctx.bezierCurveTo(445, 85, 335, 148, 0, 145);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(582, 0);
+        ctx.bezierCurveTo(462, 92, 345, 156, 0, 153);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(235, 150);
+        ctx.bezierCurveTo(360, 65, 480, 15, 794, 25);
+        ctx.lineTo(794, 150);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(212, 150);
+        ctx.bezierCurveTo(342, 58, 468, 6, 794, 16);
+        ctx.stroke();
+      }
+      return c.toDataURL('image/png');
+    }
+
     function buildAdminInvoiceHtml(o){
       const a = parseAddress(o.address || o.shipping_address);
       const shortNo = String(o.id).slice(0,8).toUpperCase();
       const bName = (settings?.brand?.name || 'THAARAI TEX').toUpperCase();
       const bTag = (settings?.brand?.tagline || 'PREMIUM SAREES').toUpperCase();
+      const topWaveUrl = makeAdminInvoiceWave(794, 170, false);
+      const botWaveUrl = makeAdminInvoiceWave(794, 150, true);
       const customerName = a?.name || o.customer_name || o.name || 'Customer';
       const phone = a?.phone || o.phone || o.mobile_number || '';
       const addrLines = [a?.line || (typeof o.address === 'string' && !o.address.trim().startsWith('{') ? o.address : ''), [a?.city, a?.state].filter(Boolean).join(', '), a?.pincode ? 'Pincode: ' + a.pincode : '', 'India'].filter(Boolean).join('\n');
@@ -1430,22 +1467,17 @@ CREATE POLICY "Allow all for coupons" ON public.coupons FOR ALL USING (true) WIT
         }
       }
       const payLabel = (o.payment_method || 'COD').toUpperCase() === 'UPI' ? 'Online Payment (UPI)' : 'Cash on Delivery (COD)';
-      const stLabel = statusLabels[o.order_status || 'pending'] || o.order_status || 'Pending';
+      const stMap = { pending:'Pending', verified:'Confirmed', dispatched:'Shipped', delivered:'Delivered', cancelled:'Cancelled' };
+      const stLabel = stMap[o.order_status || 'pending'] || o.order_status || 'Pending';
       const supPhone = settings?.footer?.whatsapp || '';
       return `
-      <div style="width:794px;min-height:1122px;background:#ffffff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#0f172a;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;">
-        <div style="position:relative;">
-          <svg viewBox="0 0 794 170" style="width:100%;height:170px;display:block;" preserveAspectRatio="none">
-            <path d="M0,0 L560,0 C445,85 335,148 0,145 Z" fill="#103742"/>
-            <path d="M582,0 C462,92 345,156 0,153" fill="none" stroke="#eab308" stroke-width="2.5"/>
-          </svg>
+      <div style="width:794px;height:1122px;background:#ffffff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:#0f172a;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;">
+        <div style="position:relative;width:794px;height:170px;flex-shrink:0;">
+          <img src="${topWaveUrl}" alt="" style="width:794px;height:170px;display:block;"/>
           <div style="position:absolute;top:46px;left:48px;color:#ffffff;font-size:34px;font-weight:900;letter-spacing:0.06em;">INVOICE</div>
-          <div style="position:absolute;top:40px;right:48px;text-align:right;">
-            <div style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:2px solid #103742;border-radius:10px;margin-bottom:6px;">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#103742" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
-            </div>
+          <div style="position:absolute;top:44px;right:48px;text-align:right;">
             <div style="font-size:18px;font-weight:900;letter-spacing:0.06em;color:#0f172a;line-height:1.15;">${esc(bName)}</div>
-            <div style="font-size:10px;font-weight:700;letter-spacing:0.22em;color:#64748b;margin-top:3px;">${esc(bTag)}</div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:0.22em;color:#64748b;margin-top:4px;">${esc(bTag)}</div>
           </div>
         </div>
         <div style="padding:18px 48px 24px 48px;flex:1;">
@@ -1500,11 +1532,8 @@ CREATE POLICY "Allow all for coupons" ON public.coupons FOR ALL USING (true) WIT
             </div>
           </div>
         </div>
-        <div style="position:relative;height:150px;">
-          <svg viewBox="0 0 794 150" style="width:100%;height:150px;display:block;" preserveAspectRatio="none">
-            <path d="M235,150 C360,65 480,15 794,25 L794,150 Z" fill="#103742"/>
-            <path d="M212,150 C342,58 468,6 794,16" fill="none" stroke="#eab308" stroke-width="2.5"/>
-          </svg>
+        <div style="position:relative;width:794px;height:150px;flex-shrink:0;">
+          <img src="${botWaveUrl}" alt="" style="width:794px;height:150px;display:block;"/>
           <div style="position:absolute;bottom:26px;right:48px;text-align:right;color:#ffffff;font-size:12px;line-height:1.7;">
             <div style="font-weight:700;font-size:13px;margin-bottom:4px;">Get in Touch</div>
             <div>${esc(supPhone)}</div>
@@ -1536,7 +1565,7 @@ CREATE POLICY "Allow all for coupons" ON public.coupons FOR ALL USING (true) WIT
       if(!o) return;
       if(typeof html2pdf === 'undefined'){ toast('PDF generator loading, please try again'); return; }
       const wrap = document.createElement('div');
-      wrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;';
+      wrap.style.cssText = 'position:absolute;left:0;top:0;width:794px;height:1122px;background:#fff;z-index:-9999;pointer-events:none;overflow:hidden;';
       wrap.innerHTML = buildAdminInvoiceHtml(o);
       document.body.appendChild(wrap);
       try {
@@ -1545,8 +1574,8 @@ CREATE POLICY "Allow all for coupons" ON public.coupons FOR ALL USING (true) WIT
           margin: 0,
           filename: `Thaarai-Tex-Invoice-${shortNo}.pdf`,
           image: { type: 'jpeg', quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait' }
+          html2canvas: { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0, windowWidth: 794, windowHeight: 1122 },
+          jsPDF: { unit: 'px', format: [794, 1122], orientation: 'portrait', hotfixes: ['px_scaling'] }
         }).from(wrap.firstElementChild).save();
         toast('Invoice downloaded ✓');
       } finally {
