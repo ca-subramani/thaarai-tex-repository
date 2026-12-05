@@ -932,6 +932,24 @@ async function checkout(){
             ? [{ id: buyNowItem.id, qty: buyNowItem.qty }] 
             : cart.map(i => ({ id: i.id, qty: i.qty }));
 
+          // Live stock & availability check before placing order
+          const { data: liveProds } = await sb.from('products').select('id, name, stock, active').in('id', orderItems.map(i => i.id));
+          for(const oi of orderItems){
+            const lp = (liveProds || []).find(p => String(p.id) === String(oi.id));
+            if(!lp || lp.active === false){
+              toast((lp?.name || 'Product') + ' is no longer available');
+              b.disabled = false;
+              b.innerHTML = `<span>Place Order · ${inr(totalPayable)}</span><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
+              return;
+            }
+            if(Number(lp.stock || 0) < Number(oi.qty || 1)){
+              toast(`Only ${Math.max(0, Number(lp.stock || 0))} available in stock for ${lp.name}`);
+              b.disabled = false;
+              b.innerHTML = `<span>Place Order · ${inr(totalPayable)}</span><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
+              return;
+            }
+          }
+
           let { data: orderId, error } = await sb.rpc('place_order_guest', {
             p_items: orderItems,
             p_address: addr,
