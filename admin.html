@@ -19,9 +19,7 @@
             history.replaceState(null, '', location.pathname + location.search + '#overview');
           }
         }
-        var hasAuth = localStorage.getItem('thaarai_admin_logged_in') === '1' || Object.keys(localStorage).some(function(k){
-          return k.indexOf('-auth-token') !== -1 && localStorage.getItem(k);
-        });
+        var hasAuth = localStorage.getItem('thaarai_admin_logged_in') === '1';
         if(hasAuth){
           document.documentElement.classList.add('has-auth-session');
         }
@@ -3744,9 +3742,10 @@ else if(editing.row.id){
     /* ===== AUTH & INITIALIZATION ===== */
     async function saveAdminSession(session){
       if(!session){
-        if(localStorage.getItem('thaarai_admin_logged_in') === '1'){
-          return true;
-        }
+        try {
+          localStorage.removeItem('thaarai_admin_logged_in');
+          localStorage.removeItem('thaarai_admin_email');
+        } catch(e){}
         document.documentElement.classList.remove('has-auth-session');
         $('#login-screen').classList.remove('hidden');
         $('#dashboard').classList.add('hidden');
@@ -3754,7 +3753,7 @@ else if(editing.row.id){
       }
 
       const user = session.user;
-      let isAdmin = (user?.app_metadata?.role === 'admin') || (user?.user_metadata?.role === 'admin') || (localStorage.getItem('thaarai_admin_logged_in') === '1');
+      let isAdmin = (user?.app_metadata?.role === 'admin') || (user?.user_metadata?.role === 'admin');
 
       if(!isAdmin){
         try {
@@ -3940,17 +3939,11 @@ else if(editing.row.id){
     db.auth.getSession().then(({data})=>{
       if(data && data.session){
         saveAdminSession(data.session);
-      } else if(localStorage.getItem('thaarai_admin_logged_in') !== '1'){
-        document.documentElement.classList.remove('has-auth-session');
-        $('#login-screen').classList.remove('hidden');
-        $('#dashboard').classList.add('hidden');
+      } else {
+        saveAdminSession(null);
       }
     }).catch(()=>{
-      if(localStorage.getItem('thaarai_admin_logged_in') !== '1'){
-        document.documentElement.classList.remove('has-auth-session');
-        $('#login-screen').classList.remove('hidden');
-        $('#dashboard').classList.add('hidden');
-      }
+      saveAdminSession(null);
     });
   </script>
 </body>
